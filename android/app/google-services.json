@@ -1,0 +1,40 @@
+{
+  "project_info": {
+    "project_number": "992100266525",
+    "firebase_url": "https://e-commerce-bfa1b-default-rtdb.firebaseio.com",
+    "project_id": "e-commerce-bfa1b",
+    "storage_bucket": "e-commerce-bfa1b.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:992100266525:android:e0519522f075960ceb0cf4",
+        "android_client_info": {
+          "package_name": "com.ecommerce.e_commerce"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "992100266525-ob3u9q9gtk26hlm0o735i037h805mj7j.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBjL74WVUiRpUUTixCos50T7nxx0Iq6MmE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "992100266525-ob3u9q9gtk26hlm0o735i037h805mj7j.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
