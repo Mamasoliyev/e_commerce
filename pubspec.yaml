@@ -67,7 +67,12 @@ dev_dependencies:
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
-
+easy_localization:
+  asset_loader: codegen_loader
+  output_dir: lib/gen
+  output_file: locale_keys.g.dart
+  locale_file_extension: json
+  use_deferred_loading: false
 # The following section is specific to Flutter packages.
 flutter:
 

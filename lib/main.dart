@@ -1,39 +1,56 @@
 import 'package:e_commerce/firebase_options.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:firebase_core/firebase_core.dart';
-import 'package:e_commerce/core/bloc/theme_bloc/app_theme_cubit.dart';
-import 'package:e_commerce/core/bloc/theme_bloc/app_theme_state.dart';
-import 'package:e_commerce/core/style/app_theme.dart';
-import 'package:e_commerce/home_page.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:redder/core/app/bloc/bloc_scope.dart';
+import 'package:redder/core/app/bloc/theme_bloc/theme_cubit.dart';
+import 'package:redder/core/app/bloc/theme_bloc/theme_state.dart';
+import 'package:redder/core/app/injection/injection_container.dart';
+import 'package:redder/core/app/resources/locales/supported_locales.dart';
+import 'package:redder/core/app/resources/styles/app_theme.dart';
+import 'package:redder/features/splash/presentation/screens/splash_screen.dart';
+import 'package:redder/generated/locale_keys.g.dart';
+
+import 'core/bloc/theme_bloc/app_theme_cubit.dart';
+import 'core/bloc/theme_bloc/app_theme_state.dart';
+import 'core/bloc_scope.dart';
+import 'core/locale/supported_locales.dart';
+import 'core/style/app_theme.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-  runApp(const MyApp());
-
+  await EasyLocalization.ensureInitialized();
+  SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   runApp(
-    MultiBlocProvider(
-      providers: [BlocProvider<ThemeCubit>(create: (_) => ThemeCubit())],
-      child: const MyApp(),
+    EasyLocalization(
+      supportedLocales: SupportedLocales.locales,
+      path: "assets/translations",
+      saveLocale: true,
+      fallbackLocale: SupportedLocales.uzLocal,
+      child: const MainApp(),
     ),
   );
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+class MainApp extends StatelessWidget {
+  const MainApp({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<ThemeCubit, ThemeState>(
-      builder: (context, state) {
-        return MaterialApp(
+    return BlocScope(
+      child: BlocBuilder<ThemeCubit, ThemeState>(
+        builder: (context, state) => MaterialApp(
+          supportedLocales: context.supportedLocales,
+          localizationsDelegates: context.localizationDelegates,
+          themeMode: state.themeMode,
           theme: AppTheme.lightTheme,
           darkTheme: AppTheme.darkTheme,
-          themeMode: state.themeMode,
-          home: const HomePage(),
-        );
-      },
+          home: SplashScreen(),
+        ),
+      ),
     );
   }
 }
