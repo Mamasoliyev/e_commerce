@@ -1,8 +1,9 @@
+import 'package:e_commerce/core/bloc/theme_bloc/app_theme_cubit.dart';
+import 'package:e_commerce/core/di/injection.dart';
+import 'package:e_commerce/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:e_commerce/injection_container.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-
-import '../di/injection.dart';
-import 'theme_bloc/app_theme_cubit.dart';
 
 class BlocScope extends StatelessWidget {
   final Widget child;
@@ -11,7 +12,10 @@ class BlocScope extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MultiBlocProvider(
-      providers: [BlocProvider(create: (context) => lc<ThemeCubit>())],
+      providers: [
+        BlocProvider(create: (context) => lc<ThemeCubit>()),
+        BlocProvider(create: (context) => sl<AuthBloc>()),
+      ],
       child: child,
     );
   }

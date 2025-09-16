@@ -2,7 +2,6 @@ import 'package:e_commerce/features/home_page/presentations/pages/card_page.dart
 import 'package:e_commerce/features/home_page/presentations/pages/favorite_page.dart';
 import 'package:e_commerce/features/home_page/presentations/pages/profile_page.dart';
 import 'package:e_commerce/features/home_page/presentations/pages/search_page.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -18,7 +17,7 @@ final GoRouter router = GoRouter(
     GoRoute(
       path: "/card/:id",
       builder: (BuildContext context, GoRouterState state) {
-        final id = state.pathParameters["id"]!;
+        // final id = state.pathParameters["id"]!;
         return CardPage();
       },
     ),

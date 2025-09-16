@@ -1,6 +1,5 @@
-import 'package:e_commerce/core/di/injection.dart';
-import 'package:e_commerce/features/home_page/presentations/pages/home_page.dart';
-import 'package:e_commerce/features/home_page/presentations/pages/splash_page.dart';
+import 'package:e_commerce/features/auth/presentation/pages/home_page.dart';
+import 'package:e_commerce/features/auth/presentation/pages/sign_in_page.dart';
 import 'package:e_commerce/firebase_options.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -12,12 +11,15 @@ import 'core/bloc/theme_bloc/app_theme_cubit.dart';
 import 'core/bloc/theme_bloc/app_theme_state.dart';
 import 'core/bloc/bloc_scope.dart';
 import 'core/di/injection.dart' as di;
+import 'injection_container.dart' as di2;
+
 import 'core/locale/supported_locales.dart';
 import 'core/style/app_theme.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await di.init();
+  await di2.init();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   await EasyLocalization.ensureInitialized();
   SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
@@ -45,7 +47,7 @@ class MainApp extends StatelessWidget {
           themeMode: state.themeMode,
           theme: AppTheme.lightTheme,
           darkTheme: AppTheme.darkTheme,
-          home: HomePage(),
+          home: SignInPage(),
         ),
       ),
     );
