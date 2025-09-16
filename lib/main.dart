@@ -1,26 +1,23 @@
+import 'package:e_commerce/core/di/injection.dart';
+import 'package:e_commerce/features/home_page/presentations/pages/home_page.dart';
+import 'package:e_commerce/features/home_page/presentations/pages/splash_page.dart';
 import 'package:e_commerce/firebase_options.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:redder/core/app/bloc/bloc_scope.dart';
-import 'package:redder/core/app/bloc/theme_bloc/theme_cubit.dart';
-import 'package:redder/core/app/bloc/theme_bloc/theme_state.dart';
-import 'package:redder/core/app/injection/injection_container.dart';
-import 'package:redder/core/app/resources/locales/supported_locales.dart';
-import 'package:redder/core/app/resources/styles/app_theme.dart';
-import 'package:redder/features/splash/presentation/screens/splash_screen.dart';
-import 'package:redder/generated/locale_keys.g.dart';
 
 import 'core/bloc/theme_bloc/app_theme_cubit.dart';
 import 'core/bloc/theme_bloc/app_theme_state.dart';
-import 'core/bloc_scope.dart';
+import 'core/bloc/bloc_scope.dart';
+import 'core/di/injection.dart' as di;
 import 'core/locale/supported_locales.dart';
 import 'core/style/app_theme.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await di.init();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   await EasyLocalization.ensureInitialized();
   SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
@@ -48,7 +45,7 @@ class MainApp extends StatelessWidget {
           themeMode: state.themeMode,
           theme: AppTheme.lightTheme,
           darkTheme: AppTheme.darkTheme,
-          home: SplashScreen(),
+          home: HomePage(),
         ),
       ),
     );

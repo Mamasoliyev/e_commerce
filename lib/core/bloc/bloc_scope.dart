@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:redder/core/app/bloc/theme_bloc/theme_cubit.dart';
-import 'package:redder/core/app/injection/injection_container.dart';
+
+import '../di/injection.dart';
+import 'theme_bloc/app_theme_cubit.dart';
 
 class BlocScope extends StatelessWidget {
   final Widget child;
