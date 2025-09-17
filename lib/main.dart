@@ -1,5 +1,4 @@
-import 'package:e_commerce/features/auth/presentation/pages/home_page.dart';
-import 'package:e_commerce/features/auth/presentation/pages/sign_in_page.dart';
+import 'package:e_commerce/features/home_page/presentations/pages/home_page.dart';
 import 'package:e_commerce/firebase_options.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -44,10 +43,11 @@ class MainApp extends StatelessWidget {
         builder: (context, state) => MaterialApp(
           supportedLocales: context.supportedLocales,
           localizationsDelegates: context.localizationDelegates,
+          locale: context.locale,
           themeMode: state.themeMode,
           theme: AppTheme.lightTheme,
           darkTheme: AppTheme.darkTheme,
-          home: SignInPage(),
+          home: HomePage(),
         ),
       ),
     );
