@@ -1,4 +1,4 @@
-import 'package:e_commerce/features/home_page/presentations/pages/home_page.dart';
+import 'package:e_commerce/core/go_router/go_router.dart';
 import 'package:e_commerce/firebase_options.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -40,14 +40,15 @@ class MainApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocScope(
       child: BlocBuilder<ThemeCubit, ThemeState>(
-        builder: (context, state) => MaterialApp(
+        builder: (context, state) => MaterialApp.router(
+          debugShowCheckedModeBanner: false,
+          routerConfig: router,
           supportedLocales: context.supportedLocales,
           localizationsDelegates: context.localizationDelegates,
           locale: context.locale,
           themeMode: state.themeMode,
           theme: AppTheme.lightTheme,
           darkTheme: AppTheme.darkTheme,
-          home: HomePage(),
         ),
       ),
     );

@@ -1,6 +1,6 @@
-import 'package:e_commerce/features/auth/presentation/pages/home_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import '../bloc/auth_bloc.dart';
 
 class SignInPage extends StatefulWidget {
@@ -23,10 +23,8 @@ class _SignInPageState extends State<SignInPage> {
         listener: (context, state) {
           if (state is Authenticated) {
             // ✅ faqat muvaffaqiyatli bo‘lsa HomePage ga o'tadi
-            Navigator.pushReplacement(
-              context,
-              MaterialPageRoute(builder: (_) => const HomePage()),
-            );
+            context.pushReplacement("/");
+
           } else if (state is AuthFailure) {
             ScaffoldMessenger.of(
               context,
