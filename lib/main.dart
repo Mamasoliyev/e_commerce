@@ -5,6 +5,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'core/bloc/theme_bloc/app_theme_cubit.dart';
 import 'core/bloc/theme_bloc/app_theme_state.dart';
@@ -40,15 +41,23 @@ class MainApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocScope(
       child: BlocBuilder<ThemeCubit, ThemeState>(
-        builder: (context, state) => MaterialApp.router(
-          debugShowCheckedModeBanner: false,
-          routerConfig: router,
-          supportedLocales: context.supportedLocales,
-          localizationsDelegates: context.localizationDelegates,
-          locale: context.locale,
-          themeMode: state.themeMode,
-          theme: AppTheme.lightTheme,
-          darkTheme: AppTheme.darkTheme,
+        builder: (context, state) => ScreenUtilInit(
+          designSize: Size(390, 844),
+          minTextAdapt: true,
+          splitScreenMode: true,
+          builder: (context, child) {
+            return MaterialApp.router(
+              debugShowCheckedModeBanner: false,
+              routerConfig: router,
+              supportedLocales: context.supportedLocales,
+              localizationsDelegates: context.localizationDelegates,
+              locale: context.locale,
+              themeMode: state.themeMode,
+              theme: AppTheme.lightTheme,
+              darkTheme: AppTheme.darkTheme,
+            );
+          },
+
         ),
       ),
     );

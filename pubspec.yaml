@@ -55,3 +55,4 @@ flutter:
     - assets/translations/ru-RU.json
     - assets/lottie/Gadgets.json
     - assets/lottie/loading circle.json
+    - assets/images/
