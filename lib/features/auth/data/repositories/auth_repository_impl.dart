@@ -1,4 +1,6 @@
+import 'package:e_commerce/features/auth/data/models/user_model.dart';
 import 'package:e_commerce/features/auth/domain/repositories/auth_repository.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 import '../../domain/entities/user_entity.dart';
 import '../datasources/firebase_auth_datasource.dart';
@@ -78,14 +80,18 @@ class AuthRepositoryImpl implements AuthRepository {
     (user) => user == null ? null : _mapToEntity(user),
   );
 
-  UserEntity _mapToEntity(user) {
+  UserEntity _mapToEntity(User user, {UserModel? model}) {
     return UserEntity(
-      uid: user.uid,
-      email: user.email,
-      displayName: user.displayName,
-      photoUrl: user.photoURL,
-      phoneNumber: user.phoneNumber,
-      createdAt: DateTime.now().toUtc(),
+      user.uid,
+      model?.name ?? user.displayName ?? '',
+      user.email ?? '',
+      user.phoneNumber ?? '',
+      user.photoURL ?? '',
+      model?.addresses.map((e) => e.toJson()).toList() ?? [],
+      model?.wishlist ?? [],
+      model?.createdAt ?? DateTime.now().toUtc(),
+      model?.isBlocked ?? false,
     );
   }
+
 }

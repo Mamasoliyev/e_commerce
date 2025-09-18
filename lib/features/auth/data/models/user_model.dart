@@ -5,14 +5,31 @@ part 'user_model.freezed.dart';
 part 'user_model.g.dart';
 
 @freezed
+abstract class AddressModel with _$AddressModel {
+  const factory AddressModel({
+    required String label,
+    required String street,
+    required String city,
+    required String zip,
+    @Default(false) bool isDefault,
+  }) = _AddressModel;
+
+  factory AddressModel.fromJson(Map<String, dynamic> json) =>
+      _$AddressModelFromJson(json);
+}
+
+@freezed
 abstract class UserModel with _$UserModel {
   const factory UserModel({
     required String uid,
+    String? name,
     String? email,
-    String? displayName,
+    String? phone,
     String? photoUrl,
-    String? phoneNumber,
-    required String createdAt, // ISO string
+    @Default([]) List<AddressModel> addresses,
+    @Default([]) List<String> wishlist,
+    required DateTime createdAt,
+    @Default(false) bool isBlocked,
   }) = _UserModel;
 
   factory UserModel.fromJson(Map<String, dynamic> json) =>
@@ -20,21 +37,27 @@ abstract class UserModel with _$UserModel {
 
   factory UserModel.fromEntity(UserEntity entity) => UserModel(
     uid: entity.uid,
+    name: entity.name,
     email: entity.email,
-    displayName: entity.displayName,
+    phone: entity.phone,
     photoUrl: entity.photoUrl,
-    phoneNumber: entity.phoneNumber,
-    createdAt: entity.createdAt.toUtc().toIso8601String(),
+    addresses: entity.addresses.map((e) => AddressModel.fromJson(e)).toList(),
+    wishlist: entity.wishlist,
+    createdAt: entity.createdAt,
+    isBlocked: entity.isBlocked,
   );
 }
 
 extension UserModelX on UserModel {
   UserEntity toEntity() => UserEntity(
-    uid: uid,
-    email: email,
-    displayName: displayName,
-    photoUrl: photoUrl,
-    phoneNumber: phoneNumber,
-    createdAt: DateTime.parse(createdAt).toUtc(),
+    uid,
+    name ?? '',
+    email ?? '',
+    phone ?? '',
+    photoUrl ?? '',
+    addresses.map((e) => e.toJson()).toList(),
+    wishlist,
+    createdAt,
+    isBlocked,
   );
 }

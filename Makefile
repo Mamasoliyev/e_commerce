@@ -12,40 +12,40 @@ SPLASH_REMOVE := $(PUB) run flutter_native_splash:remove
 all: get gen locale splash
 
 get:
-  @echo "➡️  Getting dependencies..."
-  $(PUB) get
+	@echo "➡️  Getting dependencies..."
+	$(PUB) get
 
 clean:
-  @echo "🧹 Cleaning..."
-  $(FLUTTER) clean
-  rm -rf build/
+	@echo "🧹 Cleaning..."
+	$(FLUTTER) clean
+	rm -rf build/
 
 gen:
-  @echo "⚙️  Generating code..."
-  $(RUNNER) build --delete-conflicting-outputs
+	@echo "⚙️  Generating code..."
+	$(RUNNER) build --delete-conflicting-outputs
 
 locale:
-  @echo "🌍 Generating localization keys..."
-  $(LOCALE)
+	@echo "🌍 Generating localization keys..."
+	$(LOCALE)
 
 splash:
-  @echo "🖼  Generating native splash screen..."
-  $(SPLASH)
+	@echo "🖼  Generating native splash screen..."
+	$(SPLASH)
 
 splash-remove:
-  @echo "❌ Removing native splash screen..."
-  $(SPLASH_REMOVE)
+	@echo "❌ Removing native splash screen..."
+	$(SPLASH_REMOVE)
 
 setup: clean get gen locale splash
 
 help:
-  @echo ""
-  @echo "🚀 Flutter Makefile Commands:"
-  @echo "  make get            – flutter pub get"
-  @echo "  make clean          – flutter clean + clear build/"
-  @echo "  make gen            – run build_runner"
-  @echo "  make locale         – generate EasyLocalization keys"
-  @echo "  make splash         – generate native splash screen"
-  @echo "  make splash-remove  – remove native splash screen"
-  @echo "  make setup          – full clean/build/setup including splash"
-  @echo "  make all            – get + gen + locale + splash (default)"
+	@echo ""
+	@echo "🚀 Flutter Makefile Commands:"
+	@echo "  make get            – flutter pub get"
+	@echo "  make clean          – flutter clean + clear build/"
+	@echo "  make gen            – run build_runner"
+	@echo "  make locale         – generate EasyLocalization keys"
+	@echo "  make splash         – generate native splash screen"
+	@echo "  make splash-remove  – remove native splash screen"
+	@echo "  make setup          – full clean/build/setup including splash"
+	@echo "  make all            – get + gen + locale + splash (default)"

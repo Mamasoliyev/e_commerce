@@ -1,14 +1,14 @@
 import 'package:e_commerce/features/auth/presentation/pages/onboarding_page.dart';
 import 'package:e_commerce/features/auth/presentation/pages/sign_in_page.dart';
-import 'package:e_commerce/features/home_page/presentations/pages/card_page.dart';
-import 'package:e_commerce/features/home_page/presentations/pages/favorite_page.dart';
-import 'package:e_commerce/features/home_page/presentations/pages/profile_page.dart';
-import 'package:e_commerce/features/home_page/presentations/pages/search_page.dart';
-import 'package:e_commerce/features/home_page/presentations/pages/splash_page.dart';
+import 'package:e_commerce/features/home/presentations/pages/card_page.dart';
+import 'package:e_commerce/features/home/presentations/pages/favorite_page.dart';
+import 'package:e_commerce/features/home/presentations/pages/profile_page.dart';
+import 'package:e_commerce/features/home/presentations/pages/search_page.dart';
+import 'package:e_commerce/features/home/presentations/pages/splash_page.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../features/home_page/presentations/pages/home_page.dart';
+import '../../features/home/presentations/pages/home_page.dart';
 
 final GoRouter router = GoRouter(
   initialLocation: "/splash",
