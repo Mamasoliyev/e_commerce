@@ -1,5 +1,5 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter_facebook_auth/flutter_facebook_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
@@ -7,25 +7,33 @@ import '../models/user_model.dart';
 
 class FirebaseAuthDatasource {
   final FirebaseAuth _auth;
-  final DatabaseReference _db;
+  final FirebaseFirestore _firestore;
 
   FirebaseAuthDatasource({
     required FirebaseAuth auth,
-    required DatabaseReference databaseRoot, // FirebaseDatabase.instance.ref()
+    required FirebaseFirestore firestore,
   }) : _auth = auth,
-       _db = databaseRoot.child('users');
+       _firestore = firestore;
 
-  // COMMON: save user to Realtime DB
-  Future<void> _saveUserToDB(User user) async {
-    final model = UserModel(
-      uid: user.uid,
-      email: user.email,
-      displayName: user.displayName,
-      photoUrl: user.photoURL,
-      phoneNumber: user.phoneNumber,
-      createdAt: DateTime.now().toUtc().toIso8601String(),
-    );
-    await _db.child(user.uid).set(model.toJson());
+  // ✅ Common: save user to Firestore
+  Future<void> _saveUserToFirestore(User user) async {
+    final doc = _firestore.collection("users").doc(user.uid);
+
+    final snapshot = await doc.get();
+    if (!snapshot.exists) {
+      final model = UserModel(
+        uid: user.uid,
+        name: user.displayName ?? "",
+        email: user.email ?? "",
+        phone: user.phoneNumber ?? "",
+        photoUrl: user.photoURL ?? "",
+        addresses: [],
+        wishlist: [],
+        createdAt: DateTime.now(),
+        isBlocked: false,
+      );
+      await doc.set(model.toJson());
+    }
   }
 
   // EMAIL
@@ -35,7 +43,7 @@ class FirebaseAuthDatasource {
       password: password,
     );
     final user = res.user;
-    if (user != null) await _saveUserToDB(user);
+    if (user != null) await _saveUserToFirestore(user);
     return user;
   }
 
@@ -45,7 +53,7 @@ class FirebaseAuthDatasource {
       password: password,
     );
     final user = res.user;
-    if (user != null) await _saveUserToDB(user);
+    if (user != null) await _saveUserToFirestore(user);
     return user;
   }
 
@@ -53,14 +61,16 @@ class FirebaseAuthDatasource {
   Future<User?> signInWithGoogle() async {
     final googleUser = await GoogleSignIn().signIn();
     if (googleUser == null) return null;
+
     final googleAuth = await googleUser.authentication;
     final credential = GoogleAuthProvider.credential(
       accessToken: googleAuth.accessToken,
       idToken: googleAuth.idToken,
     );
+
     final res = await _auth.signInWithCredential(credential);
     final user = res.user;
-    if (user != null) await _saveUserToDB(user);
+    if (user != null) await _saveUserToFirestore(user);
     return user;
   }
 
@@ -68,12 +78,14 @@ class FirebaseAuthDatasource {
   Future<User?> signInWithFacebook() async {
     final result = await FacebookAuth.instance.login();
     if (result.accessToken == null) return null;
+
     final credential = FacebookAuthProvider.credential(
       result.accessToken!.token,
     );
+
     final res = await _auth.signInWithCredential(credential);
     final user = res.user;
-    if (user != null) await _saveUserToDB(user);
+    if (user != null) await _saveUserToFirestore(user);
     return user;
   }
 
@@ -85,17 +97,19 @@ class FirebaseAuthDatasource {
         AppleIDAuthorizationScopes.fullName,
       ],
     );
+
     final oauthCredential = OAuthProvider("apple.com").credential(
       idToken: appleCredential.identityToken,
       accessToken: appleCredential.authorizationCode,
     );
+
     final res = await _auth.signInWithCredential(oauthCredential);
     final user = res.user;
-    if (user != null) await _saveUserToDB(user);
+    if (user != null) await _saveUserToFirestore(user);
     return user;
   }
 
-  // PHONE: we return verificationId via callback; actual sign-in via verifySmsCode
+  // PHONE
   Future<void> signInWithPhone({
     required String phoneNumber,
     required Function(String verificationId, int? resendToken) codeSent,
@@ -109,7 +123,7 @@ class FirebaseAuthDatasource {
       verificationCompleted: (credential) async {
         final res = await _auth.signInWithCredential(credential);
         final user = res.user;
-        if (user != null) await _saveUserToDB(user);
+        if (user != null) await _saveUserToFirestore(user);
       },
       codeAutoRetrievalTimeout: (_) {},
     );
@@ -122,13 +136,12 @@ class FirebaseAuthDatasource {
     );
     final res = await _auth.signInWithCredential(credential);
     final user = res.user;
-    if (user != null) await _saveUserToDB(user);
+    if (user != null) await _saveUserToFirestore(user);
     return user;
   }
 
   Future<void> signOut() async {
     await _auth.signOut();
-    // optionally clear local DB / cache
   }
 
   Stream<User?> get authStateChanges => _auth.authStateChanges();

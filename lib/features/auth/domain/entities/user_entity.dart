@@ -2,28 +2,37 @@ import 'package:equatable/equatable.dart';
 
 class UserEntity extends Equatable {
   final String uid;
-  final String? email;
-  final String? displayName;
-  final String? photoUrl;
-  final String? phoneNumber;
+  final String name;
+  final String email;
+  final String phone;
+  final String photoUrl;
+  final List<Map<String, dynamic>> addresses;
+  final List<String> wishlist;
   final DateTime createdAt;
+  final bool isBlocked;
 
-  const UserEntity({
-    required this.uid,
+  const UserEntity(
+    this.uid,
+    this.name,
     this.email,
-    this.displayName,
+    this.phone,
     this.photoUrl,
-    this.phoneNumber,
-    required this.createdAt,
-  });
+    this.addresses,
+    this.wishlist,
+    this.createdAt,
+    this.isBlocked,
+  );
 
   @override
   List<Object?> get props => [
     uid,
+    name,
     email,
-    displayName,
+    phone,
     photoUrl,
-    phoneNumber,
+    addresses,
+    wishlist,
     createdAt,
+    isBlocked,
   ];
 }

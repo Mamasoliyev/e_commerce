@@ -1,34 +1,31 @@
-import 'package:e_commerce/features/auth/domain/repositories/auth_repository.dart';
-import 'package:e_commerce/features/auth/domain/usecases/sign_in_with_apple_usecase.dart';
-import 'package:e_commerce/features/auth/domain/usecases/sign_in_with_email_usecase.dart';
-import 'package:e_commerce/features/auth/domain/usecases/sign_in_with_facebook_usecase.dart';
-import 'package:e_commerce/features/auth/domain/usecases/sign_in_with_google_usecase.dart';
-import 'package:e_commerce/features/auth/domain/usecases/sign_in_with_phone_usecase.dart';
-import 'package:e_commerce/features/auth/domain/usecases/sign_out_usecase.dart';
-import 'package:e_commerce/features/auth/domain/usecases/sign_up_with_email_usecase.dart';
-import 'package:e_commerce/features/auth/domain/usecases/verify_sms_code_usecase.dart';
-import 'package:firebase_database/firebase_database.dart';
-import 'package:get_it/get_it.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-
+import 'package:get_it/get_it.dart';
 import 'features/auth/data/datasources/firebase_auth_datasource.dart';
 import 'features/auth/data/repositories/auth_repository_impl.dart';
+import 'features/auth/domain/repositories/auth_repository.dart';
+import 'features/auth/domain/usecases/sign_in_with_apple_usecase.dart';
+import 'features/auth/domain/usecases/sign_in_with_email_usecase.dart';
+import 'features/auth/domain/usecases/sign_in_with_facebook_usecase.dart';
+import 'features/auth/domain/usecases/sign_in_with_google_usecase.dart';
+import 'features/auth/domain/usecases/sign_in_with_phone_usecase.dart';
+import 'features/auth/domain/usecases/sign_out_usecase.dart';
+import 'features/auth/domain/usecases/sign_up_with_email_usecase.dart';
+import 'features/auth/domain/usecases/verify_sms_code_usecase.dart';
 import 'features/auth/presentation/bloc/auth_bloc.dart';
 
 final sl = GetIt.instance;
 
 Future<void> init() async {
-  // Firebase instances
+  // Firebase
   sl.registerLazySingleton<FirebaseAuth>(() => FirebaseAuth.instance);
-  sl.registerLazySingleton<DatabaseReference>(
-    () => FirebaseDatabase.instance.ref(),
-  );
+  sl.registerLazySingleton<FirebaseFirestore>(() => FirebaseFirestore.instance);
 
   // Datasource
   sl.registerLazySingleton<FirebaseAuthDatasource>(
     () => FirebaseAuthDatasource(
       auth: sl<FirebaseAuth>(),
-      databaseRoot: sl<DatabaseReference>(),
+      firestore: sl<FirebaseFirestore>(),
     ),
   );
 

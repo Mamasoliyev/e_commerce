@@ -40,6 +40,8 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     on<AppleSignInRequested>(_onAppleSignIn);
     on<PhoneSignInRequested>(_onPhoneSignIn);
     on<VerifyPhoneCodeRequested>(_onVerifyPhoneCode);
+    on<PhoneCodeSent>(_onPhoneCodeSent);
+    on<PhoneVerificationFailed>(_onPhoneVerificationFailed);
     on<SignOutRequested>(_onSignOut);
   }
 
@@ -123,10 +125,23 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
           add(PhoneVerificationFailed(err.toString()));
         },
       );
-      // waiting for code sent -> PhoneCodeSent event
     } catch (ex) {
       emit(AuthFailure(ex.toString()));
     }
+  }
+
+  Future<void> _onPhoneCodeSent(
+    PhoneCodeSent e,
+    Emitter<AuthState> emit,
+  ) async {
+    emit(PhoneVerificationSentState(e.verificationId));
+  }
+
+  Future<void> _onPhoneVerificationFailed(
+    PhoneVerificationFailed e,
+    Emitter<AuthState> emit,
+  ) async {
+    emit(PhoneVerificationFailedState(e.error));
   }
 
   Future<void> _onVerifyPhoneCode(

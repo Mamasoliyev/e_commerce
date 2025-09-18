@@ -13,7 +13,7 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   final PageController _pageController = PageController();
   final HomeRepository _repo = HomeRepository();
-  late Future<List<Category>> _categoriesFuture;
+  // late Future<List<Category>> _categoriesFuture;
   late Future<List<Product>> _productsFuture;
   int _currentPage = 0;
   Timer? _timer;
