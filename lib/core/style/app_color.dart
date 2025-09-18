@@ -12,7 +12,7 @@ class AppColors {
   static const Color productBlue = Color(0xFF6B7280);
   static const Color productDark = Color(0xFF111827);
   static const Color error = Color(0xFFF44336);
-  static const Color background = Color(0xFFFFFFFF);
+  static const Color background = Color(0xFFD7D7D7);
 
   // Dark
   static const Color darkBackground = Color(0xFF121212);

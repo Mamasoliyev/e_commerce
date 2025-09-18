@@ -34,7 +34,6 @@ class _OnboardingPageState extends State<OnboardingPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFD7D7D7),
       body: Column(
         children: [
           Expanded(
