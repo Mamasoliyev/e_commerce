@@ -25,13 +25,13 @@ class _SignInPageState extends State<SignInPage> {
     return Scaffold(
       // appBar: AppBar(title: Text("Sign in", style: TextStyle(fontSize: 25))),
       body: Padding(
-        padding: EdgeInsets.only(top: 80, right: 20, left: 20, bottom: 50),
+        padding: EdgeInsets.only(top: 40.h, right: 20, left: 20, bottom: 50),
         child: SingleChildScrollView(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Center(
-                child: Row(
+                child: Column(
                   children: [
                     Lottie.asset(
                       "assets/lottie/loading circle.json",
@@ -46,7 +46,7 @@ class _SignInPageState extends State<SignInPage> {
                         color: Colors.black,
                       ),
                       charDuration: const Duration(milliseconds: 100),
-                      repeat: false,
+                      repeat: true,
                       pauseAtEnd: const Duration(milliseconds: 800),
                     ),
                   ],
@@ -201,6 +201,20 @@ class _SignInPageState extends State<SignInPage> {
                       height: 44,
                       width: 44,
                     ),
+                  ),
+                  SizedBox(width: 20.w,),
+                   IconButton(
+                    onPressed: () {
+                      // facebook login funksiya
+                    },
+                    style: ButtonStyle(
+                      shape: WidgetStateProperty.all(const CircleBorder()),
+                      backgroundColor: WidgetStateProperty.all(Colors.white),
+                      side: WidgetStateProperty.all(
+                        BorderSide(color: Colors.grey.shade400),
+                      ),
+                    ),
+                    icon: Icon(Icons.phone)
                   ),
                 ],
               ),

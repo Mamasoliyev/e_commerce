@@ -18,6 +18,8 @@ class _SignUpPageState extends State<SignUpPage> {
   final passwordController = TextEditingController();
   final confirmPasswordController = TextEditingController();
   bool _isObscure = true;
+  bool _isObscure2 = true;
+
 
   @override
   Widget build(BuildContext context) {
@@ -35,7 +37,7 @@ class _SignUpPageState extends State<SignUpPage> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Center(
-                child: Row(
+                child: Column(
                   children: [
                     Lottie.asset(
                       "assets/lottie/loading circle.json",
@@ -107,7 +109,7 @@ class _SignUpPageState extends State<SignUpPage> {
                SizedBox(height: 14.h),
               TextField(
                 controller: confirmPasswordController,
-                obscureText: _isObscure,
+                obscureText: _isObscure2,
                 decoration: InputDecoration(
                   hintText: "Confirm Password",
                   focusedBorder:  OutlineInputBorder(
@@ -118,11 +120,11 @@ class _SignUpPageState extends State<SignUpPage> {
                   ),
                   suffixIcon: IconButton(
                     icon: Icon(
-                      _isObscure ? Icons.visibility_off : Icons.visibility,
+                      _isObscure2 ? Icons.visibility_off : Icons.visibility,
                     ),
                     onPressed: () {
                       setState(() {
-                        _isObscure = !_isObscure;
+                        _isObscure2 = !_isObscure2;
                       });
                     },
                   ),
