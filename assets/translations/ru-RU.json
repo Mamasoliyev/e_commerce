@@ -1,7 +1,12 @@
 {
-  "choose_language": "Выберите язык",
-  "continue_text": "Продолжить",
-  "enter_phone": "Пожалуйста, введите свой телефон, чтобы продолжить",
-  "get_started": "Начать",
-  "have_account": "Уже есть аккаунт? Войти"
+  "have_account": "Уже есть аккаунт? Войти",
+  "welcome_to": "добро пожаловать в",
+  "sign_in_to_continue": "Войдите, чтобы продолжить",
+  "dont_have_account": "у вас нет аккаунта?",
+  "or": "или",
+  "sign_up": "Зарегистрироваться",
+  "create_account": "Создать аккаунт",
+  "sign_in": "Войти",
+  "sign_up_to_get_started": "Зарегистрируйтесь, чтобы начать",
+  "already_have_account": "Уже есть аккаунт?" 
 }

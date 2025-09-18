@@ -40,6 +40,10 @@ final GoRouter router = GoRouter(
       path: "/sign-in",
       builder: (BuildContext context, GoRouterState state) => const SignInPage(),
     ),
+     GoRoute(
+      path: "/sign-up",
+      builder: (BuildContext context, GoRouterState state) => const SignInPage(),
+    ),
     GoRoute(
       path: "/onboarding",
       builder: (BuildContext context, GoRouterState state) => const OnboardingPage(),

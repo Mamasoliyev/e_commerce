@@ -1,7 +1,12 @@
 {
-  "choose_language": "Choose Language",
-  "continue_text": "Continue",
-  "enter_phone": "Please enter your phone to continue",
-  "get_started": "Get Started",
-  "have_account": "Have an account? Sign In"
+  "have_account": "Have an account? Sign In",
+  "welcome_to": "Welcome to",
+  "sign_in_to_continue": "Sign in to continue",
+  "dont_have_account": "Don't have an account?",
+  "or": "or",
+  "sign_up": "Sign Up",
+  "create_account": "Create Account",
+  "sign_in": "Sign In",
+  "sign_up_to_get_started": "Sign up to get started",
+  "already_have_account": "Already have an account?"
 }

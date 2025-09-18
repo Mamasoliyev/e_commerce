@@ -1,7 +1,12 @@
+import 'package:e_commerce/core/style/app_color.dart';
+import 'package:e_commerce/features/auth/presentation/pages/sign_up_page.dart';
+import 'package:e_commerce/features/home_page/presentations/pages/splash_page.dart';
+import 'package:e_commerce/generated/locale_keys.g.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
-import '../bloc/auth_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/svg.dart';
+import 'package:lottie/lottie.dart';
 
 class SignInPage extends StatefulWidget {
   const SignInPage({super.key});
@@ -11,133 +16,196 @@ class SignInPage extends StatefulWidget {
 }
 
 class _SignInPageState extends State<SignInPage> {
-  final emailCtrl = TextEditingController();
-  final passCtrl = TextEditingController();
-  final phoneCtrl = TextEditingController();
+  final emailController = TextEditingController();
+  final passwordController = TextEditingController();
+  bool _isObscure = true;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Sign In')),
-      body: BlocListener<AuthBloc, AuthState>(
-        listener: (context, state) {
-          if (state is Authenticated) {
-            // ✅ faqat muvaffaqiyatli bo‘lsa HomePage ga o'tadi
-            context.pushReplacement("/");
-
-          } else if (state is AuthFailure) {
-            ScaffoldMessenger.of(
-              context,
-            ).showSnackBar(SnackBar(content: Text(state.message)));
-          } else if (state is PhoneVerificationSentState) {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) =>
-                    PhoneVerifyPage(verificationId: state.verificationId),
-              ),
-            );
-          }
-        },
-        child: Padding(
-          padding: const EdgeInsets.all(16),
+      // appBar: AppBar(title: Text("Sign in", style: TextStyle(fontSize: 25))),
+      body: Padding(
+        padding: EdgeInsets.only(top: 80, right: 20, left: 20, bottom: 50),
+        child: SingleChildScrollView(
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              TextField(
-                controller: emailCtrl,
-                decoration: const InputDecoration(labelText: 'Email'),
-              ),
-              TextField(
-                controller: passCtrl,
-                decoration: const InputDecoration(labelText: 'Password'),
-                obscureText: true,
-              ),
-              const SizedBox(height: 12),
-              ElevatedButton(
-                onPressed: () {
-                  // ✅ faqat event yuboriladi
-                  context.read<AuthBloc>().add(
-                    EmailSignInRequested(
-                      emailCtrl.text.trim(),
-                      passCtrl.text.trim(),
+              Center(
+                child: Row(
+                  children: [
+                    Lottie.asset(
+                      "assets/lottie/loading circle.json",
+                      width: 150,
+                      height: 150,
                     ),
-                  );
-                },
-                child: const Text('Sign in with Email'),
-              ),
-              ElevatedButton(
-                onPressed: () {
-                  context.read<AuthBloc>().add(
-                    EmailSignUpRequested(
-                      emailCtrl.text.trim(),
-                      passCtrl.text.trim(),
+                    TypewriterText(
+                      "TechDrop",
+                      textStyle: TextStyle(
+                        fontSize: 43.sp,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.black,
+                      ),
+                      charDuration: const Duration(milliseconds: 100),
+                      repeat: false,
+                      pauseAtEnd: const Duration(milliseconds: 800),
                     ),
-                  );
-                },
-                child: const Text('Sign up with Email'),
+                  ],
+                ),
               ),
-              ElevatedButton(
-                onPressed: () {
-                  context.read<AuthBloc>().add(GoogleSignInRequested());
-                },
-                child: const Text('Sign in with Google'),
+              SizedBox(height: 80),
+               Text(
+                "${LocaleKeys.welcome_to.tr()} TechDrop",
+                style: TextStyle(fontSize: 23, fontWeight: FontWeight.bold),
               ),
-              const Divider(),
+               SizedBox(height: 8),
+               Text(
+                LocaleKeys.sign_in_to_continue.tr(),
+                style: TextStyle(color: AppColors.productBlue),
+              ),
+
+              const SizedBox(height: 32),
               TextField(
-                controller: phoneCtrl,
-                decoration: const InputDecoration(labelText: 'Phone (+998...)'),
+                controller: emailController,
+                obscureText: false,
+                decoration: const InputDecoration(
+                  hintText: "Email",
+                  focusedBorder: OutlineInputBorder(
+                    borderSide: BorderSide(
+                      color: AppColors.primary,
+                      width: 2.0,
+                    ),
+                  ),
+                ),
               ),
+              const SizedBox(height: 16),
+              TextField(
+                controller: passwordController,
+                obscureText: _isObscure,
+                decoration: InputDecoration(
+                  hintText: "Password",
+                  focusedBorder: const OutlineInputBorder(
+                    borderSide: BorderSide(
+                      color: AppColors.primary,
+                      width: 2.0,
+                    ),
+                  ),
+                  suffixIcon: IconButton(
+                    icon: Icon(
+                      _isObscure ? Icons.visibility_off : Icons.visibility,
+                    ),
+                    onPressed: () {
+                      setState(() {
+                        _isObscure = !_isObscure;
+                      });
+                    },
+                  ),
+                ),
+              ),
+              SizedBox(height: 100),
               ElevatedButton(
-                onPressed: () {
-                  context.read<AuthBloc>().add(
-                    PhoneSignInRequested(phoneCtrl.text.trim()),
-                  );
-                },
-                child: const Text('Sign in with Phone'),
+                onPressed: () {},
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primary,
+                  minimumSize: const Size(double.infinity, 50),
+                ),
+                child: Text(LocaleKeys.sign_in.tr()),
+              ),
+
+              const SizedBox(height: 16),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                   Text(LocaleKeys.dont_have_account.tr()),
+                  GestureDetector(
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const SignUpPage(),
+                        ),
+                      );
+                    },
+                    child:  Text(
+                      " ${LocaleKeys.sign_up.tr()}",
+                      style: TextStyle(
+                        color: AppColors.productDark,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              Center(
+                child: Text(
+                  LocaleKeys.or.tr(),
+                  style: TextStyle(
+                    color: AppColors.darkBackground,
+                    fontSize: 20,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  IconButton(
+                    onPressed: () {
+                      // Google login funksiya
+                    },
+                    style: ButtonStyle(
+                      shape: WidgetStateProperty.all(const CircleBorder()),
+                      backgroundColor: WidgetStateProperty.all(Colors.white),
+                      side: WidgetStateProperty.all(
+                        BorderSide(color: Colors.grey.shade400),
+                      ),
+                    ),
+                    icon: SvgPicture.asset(
+                      "assets/svg/google.svg",
+                      height: 44,
+                      width: 44,
+                    ),
+                  ),
+                  SizedBox(width: 20),
+                  IconButton(
+                    onPressed: () {
+                      // facebook login funksiya
+                    },
+                    style: ButtonStyle(
+                      shape: WidgetStateProperty.all(const CircleBorder()),
+                      backgroundColor: WidgetStateProperty.all(Colors.white),
+                      side: WidgetStateProperty.all(
+                        BorderSide(color: Colors.grey.shade400),
+                      ),
+                    ),
+                    icon: SvgPicture.asset(
+                      "assets/svg/facebook.svg",
+                      height: 44,
+                      width: 44,
+                    ),
+                  ),
+                  SizedBox(width: 20),
+                  IconButton(
+                    onPressed: () {
+                      // apple login funksiya
+                    },
+                    style: ButtonStyle(
+                      shape: WidgetStateProperty.all(const CircleBorder()),
+                      backgroundColor: WidgetStateProperty.all(Colors.white),
+                      side: WidgetStateProperty.all(
+                        BorderSide(color: Colors.grey.shade400),
+                      ),
+                    ),
+                    icon: SvgPicture.asset(
+                      "assets/svg/apple.svg",
+                      height: 44,
+                      width: 44,
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class PhoneVerifyPage extends StatefulWidget {
-  final String verificationId;
-  const PhoneVerifyPage({required this.verificationId, super.key});
-
-  @override
-  State<PhoneVerifyPage> createState() => _PhoneVerifyPageState();
-}
-
-class _PhoneVerifyPageState extends State<PhoneVerifyPage> {
-  final codeCtrl = TextEditingController();
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Phone Verify')),
-      body: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          children: [
-            TextField(
-              controller: codeCtrl,
-              decoration: const InputDecoration(labelText: 'SMS Code'),
-            ),
-            ElevatedButton(
-              onPressed: () {
-                context.read<AuthBloc>().add(
-                  VerifyPhoneCodeRequested(
-                    widget.verificationId,
-                    codeCtrl.text.trim(),
-                  ),
-                );
-              },
-              child: const Text('Verify'),
-            ),
-          ],
         ),
       ),
     );

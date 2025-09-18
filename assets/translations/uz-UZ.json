@@ -1,7 +1,12 @@
 {
-  "choose_language": "Tilni tanlang",
-  "continue_text": "Davom etish",
-  "enter_phone": "Davom etish uchun telefon raqamingizni kiriting",
-  "get_started": "Boshlash",
-  "have_account": "Hisobingiz bormi? Kirish"
+  "have_account": "Hisobingiz bormi? Kirish",
+  "welcome_to": "xush kelibsiz",
+   "sign_in_to_continue": "Davom etish uchun tizimga kiring",
+  "dont_have_account": "Hisobingiz yo'qmi?",
+  "or": "yoki",
+  "sign_up": "Ro'yxatdan o'tish",
+  "create_account": "Hisob yaratish",
+  "sign_in": "Kirish",
+  "sign_up_to_get_started": "Boshlash uchun ro'yxatdan o'ting",
+  "already_have_account": "Hisobingiz bormi?"
 }
