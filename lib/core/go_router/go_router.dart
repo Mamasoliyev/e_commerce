@@ -11,7 +11,7 @@ import 'package:go_router/go_router.dart';
 import '../../features/home_page/presentations/pages/home_page.dart';
 
 final GoRouter router = GoRouter(
-  initialLocation: "/splash",
+  initialLocation: "/profile",
   routes: [
     GoRoute(
       path: "/",
@@ -47,6 +47,9 @@ final GoRouter router = GoRouter(
     GoRoute(
       path: "/splash",
       builder: (BuildContext context, GoRouterState state) => const SplashPage(),
+    ),GoRoute(
+      path: "/profile",
+      builder: (BuildContext context, GoRouterState state) => const ProfilePage(),
     ),
   ],
   
