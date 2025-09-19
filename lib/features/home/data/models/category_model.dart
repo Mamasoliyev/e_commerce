@@ -1,4 +1,4 @@
-import '../../domain/entities/category.dart';
+import 'package:e_commerce/features/home/domain/entities/category.dart';
 
 class CategoryModel extends Category {
   CategoryModel({
