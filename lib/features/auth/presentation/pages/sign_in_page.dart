@@ -6,6 +6,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lottie/lottie.dart';
 
 class SignInPage extends StatefulWidget {
@@ -25,7 +26,12 @@ class _SignInPageState extends State<SignInPage> {
     return Scaffold(
       // appBar: AppBar(title: Text("Sign in", style: TextStyle(fontSize: 25))),
       body: Padding(
-        padding: EdgeInsets.only(top: 40.h, right: 20, left: 20, bottom: 50),
+        padding: EdgeInsets.only(
+          top: 40.h,
+          right: 18.w,
+          left: 18.w,
+          bottom: 48.h,
+        ),
         child: SingleChildScrollView(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -35,8 +41,8 @@ class _SignInPageState extends State<SignInPage> {
                   children: [
                     Lottie.asset(
                       "assets/lottie/loading circle.json",
-                      width: 150,
-                      height: 150,
+                      width: 146.w,
+                      height: 146.h,
                     ),
                     TypewriterText(
                       "TechDrop",
@@ -52,18 +58,18 @@ class _SignInPageState extends State<SignInPage> {
                   ],
                 ),
               ),
-              SizedBox(height: 80),
-               Text(
+              SizedBox(height: 76.h),
+              Text(
                 "${LocaleKeys.welcome_to.tr()} TechDrop",
-                style: TextStyle(fontSize: 23, fontWeight: FontWeight.bold),
+                style: TextStyle(fontSize: 20.sp, fontWeight: FontWeight.bold),
               ),
-               SizedBox(height: 8),
-               Text(
+              SizedBox(height: 6.h),
+              Text(
                 LocaleKeys.sign_in_to_continue.tr(),
                 style: TextStyle(color: AppColors.productBlue),
               ),
 
-              const SizedBox(height: 32),
+              SizedBox(height: 30.h),
               TextField(
                 controller: emailController,
                 obscureText: false,
@@ -77,7 +83,7 @@ class _SignInPageState extends State<SignInPage> {
                   ),
                 ),
               ),
-              const SizedBox(height: 16),
+              SizedBox(height: 14.h),
               TextField(
                 controller: passwordController,
                 obscureText: _isObscure,
@@ -101,7 +107,7 @@ class _SignInPageState extends State<SignInPage> {
                   ),
                 ),
               ),
-              SizedBox(height: 100),
+              SizedBox(height: 60.h),
               ElevatedButton(
                 onPressed: () {},
                 style: ElevatedButton.styleFrom(
@@ -111,11 +117,11 @@ class _SignInPageState extends State<SignInPage> {
                 child: Text(LocaleKeys.sign_in.tr()),
               ),
 
-              const SizedBox(height: 16),
+              SizedBox(height: 16.h),
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                   Text(LocaleKeys.dont_have_account.tr()),
+                  Text(LocaleKeys.dont_have_account.tr()),
                   GestureDetector(
                     onTap: () {
                       Navigator.push(
@@ -125,7 +131,7 @@ class _SignInPageState extends State<SignInPage> {
                         ),
                       );
                     },
-                    child:  Text(
+                    child: Text(
                       " ${LocaleKeys.sign_up.tr()}",
                       style: TextStyle(
                         color: AppColors.productDark,
@@ -135,7 +141,7 @@ class _SignInPageState extends State<SignInPage> {
                   ),
                 ],
               ),
-              const SizedBox(height: 16),
+              SizedBox(height: 14.h),
               Center(
                 child: Text(
                   LocaleKeys.or.tr(),
@@ -145,7 +151,7 @@ class _SignInPageState extends State<SignInPage> {
                   ),
                 ),
               ),
-              const SizedBox(height: 16),
+              SizedBox(height: 14.h),
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
@@ -162,11 +168,11 @@ class _SignInPageState extends State<SignInPage> {
                     ),
                     icon: SvgPicture.asset(
                       "assets/svg/google.svg",
-                      height: 44,
-                      width: 44,
+                      height: 42.h,
+                      width: 42.w,
                     ),
                   ),
-                  SizedBox(width: 20),
+                  SizedBox(width: 20.w),
                   IconButton(
                     onPressed: () {
                       // facebook login funksiya
@@ -180,11 +186,11 @@ class _SignInPageState extends State<SignInPage> {
                     ),
                     icon: SvgPicture.asset(
                       "assets/svg/facebook.svg",
-                      height: 44,
-                      width: 44,
+                      height: 42.h,
+                      width: 42.w,
                     ),
                   ),
-                  SizedBox(width: 20),
+                  SizedBox(width: 18.w),
                   IconButton(
                     onPressed: () {
                       // apple login funksiya
@@ -198,14 +204,14 @@ class _SignInPageState extends State<SignInPage> {
                     ),
                     icon: SvgPicture.asset(
                       "assets/svg/apple.svg",
-                      height: 44,
-                      width: 44,
+                      height: 42.h,
+                      width: 42.w,
                     ),
                   ),
-                  SizedBox(width: 20.w,),
-                   IconButton(
+                  SizedBox(width: 20.w),
+                  IconButton(
                     onPressed: () {
-                      // facebook login funksiya
+                      context.go("/phone");
                     },
                     style: ButtonStyle(
                       shape: WidgetStateProperty.all(const CircleBorder()),
@@ -214,7 +220,11 @@ class _SignInPageState extends State<SignInPage> {
                         BorderSide(color: Colors.grey.shade400),
                       ),
                     ),
-                    icon: Icon(Icons.phone)
+                    icon: SvgPicture.asset(
+                      "assets/svg/phone.svg",
+                      height: 42.h,
+                      width: 42.w,
+                    ),
                   ),
                 ],
               ),

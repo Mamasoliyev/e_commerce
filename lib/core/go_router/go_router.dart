@@ -1,4 +1,5 @@
 import 'package:e_commerce/features/auth/presentation/pages/onboarding_page.dart';
+import 'package:e_commerce/features/auth/presentation/pages/phone_number_page.dart';
 import 'package:e_commerce/features/auth/presentation/pages/sign_in_page.dart';
 import 'package:e_commerce/features/home_page/presentations/pages/card_page.dart';
 import 'package:e_commerce/features/home_page/presentations/pages/favorite_page.dart';
@@ -51,6 +52,10 @@ final GoRouter router = GoRouter(
     GoRoute(
       path: "/splash",
       builder: (BuildContext context, GoRouterState state) => const SplashPage(),
+    ),
+    GoRoute(
+      path: "/phone",
+      builder: (BuildContext context, GoRouterState state) => const PhoneNumberPage(),
     ),
   ],
   
