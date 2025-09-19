@@ -1,11 +1,13 @@
-// domain/usecases/get_user_profile.dart
+import 'package:e_commerce/features/profile/domain/entities/user_entity.dart';
 import 'package:e_commerce/features/profile/domain/repo/profile_repo.dart';
 
-import '../entities/user_entity.dart';
 
-class GetUserProfile {
-  final ProfileRepository repo;
-  GetUserProfile(this.repo);
+class GetUser {
+  final ProfileRepository repository;
 
-  Future<UserEntity> call() => repo.getUserProfile();
+  GetUser(this.repository);
+
+  Future<UserEntity> call(String uid) async {
+    return await repository.getUser(uid);
+  }
 }

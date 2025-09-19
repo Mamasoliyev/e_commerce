@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 class FavoritePage extends StatelessWidget {
   const FavoritePage({super.key});
 
-  @override
+   @override
   Widget build(BuildContext context) {
-    return Scaffold();
+    return Scaffold(body: Center(child: Text('FavouritePage')));
   }
 }
