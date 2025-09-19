@@ -21,7 +21,7 @@ class _HomePageState extends State<HomePage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text(LocaleKeys.continue_text).tr(),
+        title: const Text(LocaleKeys.sign_in_to_continue).tr(),
         actions: [
           IconButton(
             icon: Icon(

@@ -13,7 +13,7 @@ import 'package:go_router/go_router.dart';
 import '../../features/home/presentations/pages/home_page.dart';
 
 final GoRouter router = GoRouter(
-  initialLocation: "/sign-in",
+  initialLocation: "/",
   routes: [
     GoRoute(
       path: "/",
