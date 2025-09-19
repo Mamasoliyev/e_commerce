@@ -30,18 +30,17 @@ dependencies:
   easy_localization: ^3.0.8
   bloc: ^9.0.0
   firebase_database: ^12.0.1
-  lottie: ^3.3.1
   flutter_svg: ^2.2.1
-  json_annotation: ^4.9.0
+  country_code_picker: ^3.0.0
+  lottie: ^3.3.1
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^5.0.0
+  build_runner: ^2.8.0
   freezed: ^3.2.3
   json_serializable: ^6.11.1
-  flutter_gen_runner: ^5.3.0
-  build_runner: ^2.7.1
 
 easy_localization:
   asset_loader: codegen_loader
@@ -59,8 +58,4 @@ flutter:
     - assets/lottie/Gadgets.json
     - assets/lottie/loading circle.json
     - assets/images/
-    - assets/icons/promo.svg
-    - assets/icons/arrow.svg
-    - assets/icons/setting.svg
-    - assets/icons/no_notification.svg
-    - assets/icons/logout.svg
+    - assets/svg/

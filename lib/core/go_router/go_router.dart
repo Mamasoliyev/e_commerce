@@ -1,5 +1,7 @@
 import 'package:e_commerce/features/auth/presentation/pages/onboarding_page.dart';
+import 'package:e_commerce/features/auth/presentation/pages/phone_number_page.dart';
 import 'package:e_commerce/features/auth/presentation/pages/sign_in_page.dart';
+import 'package:e_commerce/features/auth/presentation/pages/sign_up_page.dart';
 import 'package:e_commerce/features/home/presentations/pages/card_page.dart';
 import 'package:e_commerce/features/home/presentations/pages/favorite_page.dart';
 import 'package:e_commerce/features/home/presentations/pages/profile_page.dart';
@@ -11,7 +13,7 @@ import 'package:go_router/go_router.dart';
 import '../../features/home/presentations/pages/home_page.dart';
 
 final GoRouter router = GoRouter(
-  initialLocation: "/profile",
+  initialLocation: "/sign-in",
   routes: [
     GoRoute(
       path: "/",
@@ -40,6 +42,10 @@ final GoRouter router = GoRouter(
       path: "/sign-in",
       builder: (BuildContext context, GoRouterState state) => const SignInPage(),
     ),
+     GoRoute(
+      path: "/sign-up",
+      builder: (BuildContext context, GoRouterState state) => const SignUpPage(),
+    ),
     GoRoute(
       path: "/onboarding",
       builder: (BuildContext context, GoRouterState state) => const OnboardingPage(),
@@ -50,6 +56,10 @@ final GoRouter router = GoRouter(
     ),GoRoute(
       path: "/profile",
       builder: (BuildContext context, GoRouterState state) => const ProfilePage(),
+    ),
+    GoRoute(
+      path: "/phone",
+      builder: (BuildContext context, GoRouterState state) => const PhoneNumberPage(),
     ),
   ],
   
