@@ -1,4 +1,3 @@
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lottie/lottie.dart';
@@ -8,16 +7,10 @@ class SplashPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-   Future.delayed(const Duration(milliseconds: 1200), () {
-      if (!context.mounted) return; 
-      final user = FirebaseAuth.instance.currentUser;
-      if (user != null && user.emailVerified) {
-        context.go("/");
-      } else {
-        context.go("/sign_in");
-      }
+    Future.delayed(Duration(milliseconds : 1200), () {
+      // ignore: use_build_context_synchronously
+      context.go("/onboarding");
     });
-
     return Scaffold(
       body: Center(
         child: Column(
