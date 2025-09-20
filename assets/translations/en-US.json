@@ -8,5 +8,12 @@
   "create_account": "Create Account",
   "sign_in": "Sign In",
   "sign_up_to_get_started": "Sign up to get started",
-  "already_have_account": "Already have an account?"
+  "already_have_account": "Already have an account?",
+  "confirm": "Confirm",
+  "enter_sms_code": "Enter SMS code",
+  "your_phone_number": "Your phone number",
+  "check_country_code": "Check the country code and enter your phone number.",
+  "enter_phone_number": "Enter phone number",
+  "phone_number_error": "Phone number is invalid",
+  "get_sms_code": "Get SMS code"
 }

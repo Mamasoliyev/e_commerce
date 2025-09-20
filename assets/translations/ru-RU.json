@@ -8,5 +8,12 @@
   "create_account": "Создать аккаунт",
   "sign_in": "Войти",
   "sign_up_to_get_started": "Зарегистрируйтесь, чтобы начать",
-  "already_have_account": "Уже есть аккаунт?" 
+  "already_have_account": "Уже есть аккаунт?",
+  "confirm": "Подтверждать",
+  "enter_sms_code": "Введите СМС-код",
+  "your_phone_number": "ваш номер телефона",
+  "check_country_code": "Проверьте код страны и введите свой номер телефона.",
+  "enter_phone_number": "Введите номер телефона",
+  "phone_number_error": "В номере телефона ошибка",
+  "get_sms_code": "получить смс-код"
 }

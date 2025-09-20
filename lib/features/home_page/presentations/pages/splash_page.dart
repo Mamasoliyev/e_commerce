@@ -8,6 +8,7 @@ class SplashPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Future.delayed(Duration(milliseconds : 1200), () {
+      // ignore: use_build_context_synchronously
       context.go("/onboarding");
     });
     return Scaffold(
