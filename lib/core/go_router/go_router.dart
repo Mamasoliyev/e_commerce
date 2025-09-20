@@ -47,9 +47,6 @@ final GoRouter router = GoRouter(
     GoRoute(
       path: "/splash",
       builder: (BuildContext context, GoRouterState state) => const SplashPage(),
-    ),GoRoute(
-      path: "/profile",
-      builder: (BuildContext context, GoRouterState state) => const ProfilePage(),
     ),
   ],
   
