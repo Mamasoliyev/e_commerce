@@ -1,4 +1,3 @@
-import 'package:e_commerce/features/auth/presentation/pages/sign_up_page.dart';
 import 'package:e_commerce/features/auth/presentation/pages/splash_page.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -128,7 +127,7 @@ class _SignInPageState extends State<SignInPage> {
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (context) => const SignUpPage(),
+                          builder: (context) => const SignInPage(),
                         ),
                       );
                     },

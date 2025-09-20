@@ -3,17 +3,18 @@ import 'package:e_commerce/features/auth/presentation/pages/sign_in_page.dart';
 import 'package:e_commerce/features/home/presentations/pages/cart_page.dart';
 import 'package:e_commerce/features/home/presentations/pages/favorite_page.dart';
 import 'package:e_commerce/features/home/presentations/pages/navigation_page.dart';
+import 'package:e_commerce/features/home/presentations/pages/profile_page.dart';
 import 'package:e_commerce/features/home/presentations/pages/search_page.dart';
 import 'package:e_commerce/features/auth/presentation/pages/splash_page.dart';
-import 'package:e_commerce/features/profile/presentation/pages/profile_page.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/home/presentations/pages/home_page.dart';
 
+
 final GoRouter router = GoRouter(
-  initialLocation: "/home",
+  initialLocation: "/profile2",
   routes: [
     GoRoute(
       path: "/home",
@@ -36,10 +37,10 @@ final GoRouter router = GoRouter(
     ),
     GoRoute(path: "/", builder: (BuildContext context, GoRouterState state) => const NavigationPage(),),
    GoRoute(
-      path: "/profile",
+      path: "/profile2",
       builder: (BuildContext context, GoRouterState state) {
         final uid = FirebaseAuth.instance.currentUser?.uid ?? "";
-        return ProfilePage(uid: uid);
+        return ProfilePage2();
       },
     ),
     GoRoute(

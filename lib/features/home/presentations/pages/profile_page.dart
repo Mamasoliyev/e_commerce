@@ -6,14 +6,14 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../core/bloc/theme_bloc/app_theme_state.dart';
 
-class ProfilePage extends StatefulWidget {
-  const ProfilePage({super.key});
+class ProfilePage2 extends StatefulWidget {
+  const ProfilePage2({super.key});
 
   @override
-  State<ProfilePage> createState() => _ProfilePageState();
+  State<ProfilePage2> createState() => _ProfilePage2State();
 }
 
-class _ProfilePageState extends State<ProfilePage> {
+class _ProfilePage2State extends State<ProfilePage2> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
