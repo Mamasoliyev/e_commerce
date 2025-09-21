@@ -5,6 +5,7 @@ import 'package:e_commerce/features/profile/data/models/order_model.dart';
 import 'package:e_commerce/features/profile/data/models/user_model.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 
 class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
   final FirebaseFirestore firestore;
@@ -54,5 +55,6 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
   @override
   Future<void> logout() async {
     await auth.signOut();
+    GoogleSignIn().signOut();
   }
 }

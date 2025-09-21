@@ -15,5 +15,24 @@
   "check_country_code": "Mamlakat kodini tekshiring va telefon raqamingizni kiriting.",
   "enter_phone_number": "Telefon raqamini kiriting",
   "phone_number_error": "Telefon raqamida xatolik bor",
-  "get_sms_code": "SMS kodni olish"
+  "get_sms_code": "SMS kodni olish",
+
+  "no_profile_data": "Profil ma’lumoti yo‘q",
+  "profile": "Profil",
+  "edit_profile": "Profilni tahrirlash",
+  "apply_voucher": "Voucher qo‘llash",
+  "support": "Yordam",
+  "profile_settings": "Profil sozlamalari",
+  "notifications": "Bildirishnomalar",
+  "language": "Til",
+  "theme_mode": "Mavzu rejimi",
+  "log_out": "Chiqish",
+  "are_you_sure_logout": "Chiqishni xohlaysizmi?",
+  "cancel": "Bekor qilish",
+  "save": "Saqlash",
+  "yes": "Ha",
+  "no": "Yo‘q",
+  "name": "Ism",
+  "email": "Email",
+  "phone": "Telefon"
 }

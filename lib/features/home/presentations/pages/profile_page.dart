@@ -1,7 +1,10 @@
 import 'dart:io';
 
 import 'package:e_commerce/core/bloc/theme_bloc/app_theme_cubit.dart';
+import 'package:e_commerce/core/locale/supported_locales.dart';
 import 'package:e_commerce/core/style/app_color.dart';
+import 'package:e_commerce/generated/locale_keys.g.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -29,6 +32,8 @@ class _ProfilePage2State extends State<ProfilePage2> {
   final _picker = ImagePicker();
   File? _pickedImage;
 
+  UserEntity? _currentUser; // oxirgi yuklangan userni saqlaymiz
+
   @override
   void initState() {
     super.initState();
@@ -44,16 +49,26 @@ class _ProfilePage2State extends State<ProfilePage2> {
   }
 
   Future<void> _pickAndUpload() async {
-    final xfile = await _picker.pickImage(
-      source: ImageSource.gallery,
-      imageQuality: 80,
-    );
-    if (xfile == null) return;
-    final file = File(xfile.path);
-    setState(() {
-      _pickedImage = file;
-    });
-    context.read<ProfileBloc>().add(UploadProfileImageEvent(widget.uid, file));
+    try {
+      final xfile = await _picker.pickImage(
+        source: ImageSource.gallery,
+        imageQuality: 80,
+      );
+      if (xfile == null) return;
+      final file = File(xfile.path);
+      setState(() {
+        _pickedImage = file;
+      });
+      // BLoC ga yuboramiz — upload jarayoni boshlanadi
+      mounted ? context.read<ProfileBloc>().add(
+        UploadProfileImageEvent(widget.uid, file),
+      ) : null;
+    } catch (e) {
+      // xatolikni foydalanuvchiga ko'rsatamiz
+      ScaffoldMessenger.of(
+        mounted ? context : context,
+      ).showSnackBar(SnackBar(content: Text('Image pick failed: $e')));
+    }
   }
 
   @override
@@ -63,234 +78,101 @@ class _ProfilePage2State extends State<ProfilePage2> {
     return Scaffold(
       body: BlocConsumer<ProfileBloc, ProfileState>(
         listener: (context, state) {
+          // ProfileLoaded => kontrollerlarni faqat kerak bo'lsa to'ldiramiz
+          if (state is ProfileLoaded) {
+            final user = state.user;
+            _currentUser = user;
+            if (_nameCtrl.text != user.name) _nameCtrl.text = user.name;
+            if (_emailCtrl.text != user.email) _emailCtrl.text = user.email;
+            if (_phoneCtrl.text != user.phone) _phoneCtrl.text = user.phone;
+              _phoneCtrl.text = user.phone;
+          }
+
           if (state is ProfileFailure) {
-            ScaffoldMessenger.of(context)
-                .showSnackBar(SnackBar(content: Text(state.error)));
+            ScaffoldMessenger.of(
+              context,
+            ).showSnackBar(SnackBar(content: Text(state.error)));
           }
           if (state is ProfileSuccess) {
-            ScaffoldMessenger.of(context)
-                .showSnackBar(SnackBar(content: Text(state.message)));
+            ScaffoldMessenger.of(
+              context,
+            ).showSnackBar(SnackBar(content: Text(state.message)));
+            // agar rasm yangilandi desak, local previewni o'chiramiz, shunda network image ko'rinadi
+            if (state.message.toLowerCase().contains('image')) {
+              setState(() {
+                _pickedImage = null;
+              });
+            }
           }
           if (state is ProfileLoggedOut) {
-            Navigator.of(context).pushReplacementNamed("/signin");
+            context.go("/sign-in");
           }
         },
         builder: (context, state) {
-          if (state is ProfileLoading || state is ProfileUpdating) {
+          // Agar ilk yuklash bo'lsa loading ko'rsat
+          if (state is ProfileLoading) {
             return const Center(child: CircularProgressIndicator());
           }
 
-          if (state is ProfileLoaded) {
-            final UserEntity user = state.user;
-            _nameCtrl.text = user.name;
-            _emailCtrl.text = user.email;
-            _phoneCtrl.text = user.phone ?? '';
-
-            return _buildProfileUI(context, theme, user);
+          // Hech qachon user yo'q bo'lsa xabar
+          if (_currentUser == null) {
+            return Center(child: Text(LocaleKeys.no_profile_data.tr(),),);
           }
 
-          return const Center(child: Text("No profile data"));
+          // Har doim oxirgi user UI sini ko'rsatamiz; upload bo'lsa ustiga spinner qo'yamiz
+          return Stack(
+            children: [
+              _buildProfileUI(context, theme, _currentUser!),
+              if (state is ProfileImageUploading)
+                Positioned.fill(
+                  child: Container(
+                    color: Colors.black45,
+                    child: const Center(child: CircularProgressIndicator()),
+                  ),
+                ),
+            ],
+          );
         },
       ),
     );
   }
 
-  Widget _buildProfileUI(BuildContext context, ThemeData theme, UserEntity user) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        return SingleChildScrollView(
-          child: ConstrainedBox(
-            constraints: BoxConstraints(minHeight: constraints.maxHeight),
-            child: IntrinsicHeight(
-              child: Column(
-                children: [
-                  Stack(
-                    clipBehavior: Clip.none,
-                    children: [
-                      Container(
-                        width: double.infinity,
-                        height: 190.h,
-                        color: theme.primaryColor,
-                        child: Column(
-                          children: [
-                            SizedBox(height: 40.h),
-                            Padding(
-                              padding: EdgeInsets.symmetric(horizontal: 16.w),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  IconButton(
-                                    onPressed: () => Navigator.pop(context),
-                                    icon: Icon(
-                                      Icons.arrow_back_ios,
-                                      size: 20.sp,
-                                      color: AppColors.textPrimary,
-                                    ),
-                                  ),
-                                  Text(
-                                    "Profile",
-                                    style: TextStyle(
-                                      fontSize: 25.sp,
-                                      fontWeight: FontWeight.bold,
-                                      color: AppColors.textPrimary,
-                                    ),
-                                  ),
-                                  SizedBox(width: 40.w),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      Positioned(
-                        top: 110.h,
-                        left: 0,
-                        right: 0,
-                        child: Column(
-                          children: [
-                            Stack(
-                              children: [
-                                CircleAvatar(
-                                  radius: 80.r,
-                                  backgroundImage: _pickedImage != null
-                                      ? FileImage(_pickedImage!)
-                                      : (user.photoUrl != null
-                                      ? NetworkImage(user.photoUrl!)
-                                      : const AssetImage("assets/images/earbuds.png"))
-                                  as ImageProvider,
-                                ),
-                                Positioned(
-                                  bottom: 0,
-                                  right: 6,
-                                  child: InkWell(
-                                    onTap: _pickAndUpload,
-                                    child: CircleAvatar(
-                                      radius: 20.r,
-                                      backgroundColor: theme.primaryColor,
-                                      child: Icon(Icons.camera_alt, size: 20.sp),
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                            SizedBox(height: 22.h),
-                            Text(
-                              user.name,
-                              style: theme.textTheme.titleLarge?.copyWith(
-                                fontSize: 22.sp,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            SizedBox(height: 22.h),
-                            Container(
-                              padding: EdgeInsets.symmetric(
-                                  horizontal: 16.w, vertical: 6.h),
-                              decoration: BoxDecoration(
-                                color: theme.primaryColor,
-                                borderRadius: BorderRadius.circular(7.r),
-                              ),
-                              child: Text(
-                                user.email,
-                                style: TextStyle(
-                                  fontSize: 20.sp,
-                                  color: AppColors.textPrimary,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: 222.h),
-                  Expanded(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+  Widget _buildProfileUI(
+    BuildContext context,
+    ThemeData theme,
+    UserEntity user,
+  ) {
+    return SafeArea(
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          return SingleChildScrollView(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: constraints.maxHeight),
+              child: IntrinsicHeight(
+                child: Column(
+                  children: [
+                    Stack(
+                      clipBehavior: Clip.none,
                       children: [
                         Container(
                           width: double.infinity,
-                          decoration: BoxDecoration(
-                            color: theme.cardColor,
-                            border: Border.all(
-                              color: AppColors.border,
-                              width: 1,
-                            ),
-                            borderRadius: BorderRadius.circular(22.r),
-                            boxShadow: [
-                              BoxShadow(
-                                color: AppColors.border,
-                                blurRadius: 6,
-                                offset: const Offset(0, 2),
-                              ),
-                            ],
-                          ),
+                          height: 190.h,
+                          color: theme.primaryColor,
                           child: Column(
                             children: [
-                              _buildMenuItem(
-                                context,
-                                "Edit Profile",
-                                Icons.edit,
-                                onTap: () =>
-                                    _showEditProfileDialog(context, user.uid),
-                              ),
-                              _buildMenuItem(
-                                  context, "Apply Voucher", Icons.card_giftcard),
-                              _buildMenuItem(
-                                  context, "Support", Icons.headset_mic),
-                              _buildMenuItem(
-                                  context, "Profile Settings", Icons.settings),
-                              _buildMenuItem(context, "Notifications",
-                                  Icons.notifications_none),
-                              _buildMenuItem(
-                                  context, "Language", Icons.language),
+                              SizedBox(height: 40.h),
                               Padding(
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: 16.w,
-                                  vertical: 14.h,
-                                ),
+                                padding: EdgeInsets.symmetric(horizontal: 16.w),
                                 child: Row(
-                                  mainAxisAlignment:
-                                  MainAxisAlignment.spaceBetween,
+                                  mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
-                                    Row(
-                                      children: [
-                                        Icon(Icons.brightness_6,
-                                            color: theme.iconTheme.color,
-                                            size: 22.sp),
-                                        SizedBox(width: 12.w),
-                                        Text(
-                                          "Theme mode",
-                                          style: TextStyle(
-                                            fontSize: 16.sp,
-                                            fontWeight: FontWeight.w500,
-                                            color:
-                                            theme.textTheme.bodyLarge?.color,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                    Row(
-                                      children: [
-                                        Icon(Icons.wb_sunny,
-                                            color: Colors.yellow, size: 22.sp),
-                                        SizedBox(width: 7.w),
-                                        BlocBuilder<ThemeCubit, ThemeState>(
-                                          builder: (context, state) {
-                                            return Switch(
-                                              value: state.themeMode ==
-                                                  ThemeMode.dark,
-                                              onChanged: (_) {
-                                                context
-                                                    .read<ThemeCubit>()
-                                                    .toggleTheme();
-                                              },
-                                            );
-                                          },
-                                        ),
-                                        SizedBox(width: 7.w),
-                                        Icon(Icons.nights_stay,
-                                            color: Colors.blueGrey, size: 22.sp),
-                                      ],
+                                    Text(
+                                      LocaleKeys.profile.tr(),
+                                      style: TextStyle(
+                                        fontSize: 25.sp,
+                                        fontWeight: FontWeight.bold,
+                                        color: AppColors.textPrimary,
+                                      ),
                                     ),
                                   ],
                                 ),
@@ -298,57 +180,344 @@ class _ProfilePage2State extends State<ProfilePage2> {
                             ],
                           ),
                         ),
-                        SizedBox(height: 20.h),
-                        Spacer(),
-                        Container(
-                          margin: EdgeInsets.symmetric(horizontal: 16.w),
-                          decoration: BoxDecoration(
-                            border: Border.all(
-                              color: AppColors.border,
-                              width: 1,
-                            ),
-                            borderRadius: BorderRadius.circular(12.r),
-                            color: AppColors.primary,
-                          ),
-                          child: Material(
-                            color: Colors.transparent,
-                            child: InkWell(
-                              borderRadius: BorderRadius.circular(12.r),
-                              onTap: () => _showLogoutDialog(context),
-                              child: Padding(
-                                padding: EdgeInsets.symmetric(
-                                  vertical: 11.h,
-                                  horizontal: 11.w,
+                        Positioned(
+                          top: 110.h,
+                          left: 0,
+                          right: 0,
+                          child: Column(
+                            children: [
+                              Stack(
+                                alignment: AlignmentGeometry.center,
+                                children: [
+                                  CircleAvatar(
+                                    radius: 80.r,
+                                    backgroundImage: _pickedImage != null
+                                        ? FileImage(_pickedImage!)
+                                        : (user.photoUrl != null
+                                                  ? NetworkImage(
+                                                      user.photoUrl,
+                                                    )
+                                                  :  NetworkImage(
+                                                      'https://www.phonemart.ng/wp-content/uploads/2024/06/ck4.jpeg',
+                                                    ))
+                                              as ImageProvider,
+                                  ),
+                                  SizedBox(height: 55.h),
+                                  Align(
+                                    alignment: Alignment.bottomRight,
+                                    child: GestureDetector(
+                                      onTap: _pickAndUpload,
+                                      child: Padding(
+                                        padding: EdgeInsets.only(
+                                          right: 100.w,
+                                          bottom: 0.h,
+                                        ), // Positioned(right:6, bottom:0) ni o‘rnida
+                                        child: CircleAvatar(
+                                          radius: 20.r,
+                                          backgroundColor: theme.primaryColor,
+                                          child: Icon(
+                                            Icons.camera_alt,
+                                            size: 20.sp,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              SizedBox(height: 22.h),
+                              Text(
+                                user.name,
+                                style: theme.textTheme.titleLarge?.copyWith(
+                                  fontSize: 22.sp,
+                                  fontWeight: FontWeight.bold,
                                 ),
-                                child: Center(
-                                  child: Text(
-                                    "Log Out",
-                                    style: TextStyle(
-                                      fontSize: 18.sp,
-                                      fontWeight: FontWeight.w600,
-                                      color: AppColors.error,
+                              ),
+                              SizedBox(height: 22.h),
+                              Container(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: 16.w,
+                                  vertical: 6.h,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: theme.primaryColor,
+                                  borderRadius: BorderRadius.circular(7.r),
+                                ),
+                                child: Text(
+                                  user.email,
+                                  style: TextStyle(
+                                    fontSize: 20.sp,
+                                    color: AppColors.textPrimary,
+                                  ),
+                                ),
+                              ),
+                              SizedBox(height: 22.h),
+                              Text(
+                                user.phone,
+                                style: theme.textTheme.titleLarge?.copyWith(
+                                  fontSize: 22.sp,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              SizedBox(height: 22.h),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    SizedBox(height: 255.h),
+                    Expanded(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Container(
+                            margin: EdgeInsets.fromLTRB(16.w, 0, 16.w, 0),
+                            width: double.infinity,
+                            decoration: BoxDecoration(
+                              color: theme.cardColor,
+                              border: Border.all(
+                                color: AppColors.border,
+                                width: 1,
+                              ),
+                              borderRadius: BorderRadius.circular(22.r),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: AppColors.border,
+                                  blurRadius: 6,
+                                  offset: const Offset(0, 2),
+                                ),
+                              ],
+                            ),
+                            child: Column(
+                              children: [
+                                _buildMenuItem(
+                                  context,
+                                  LocaleKeys.edit_profile.tr(),
+                                  Icons.edit,
+                                  onTap: () =>
+                                      _showEditProfileDialog(context, user.uid),
+                                  lanWidget: Icon(
+                                    Icons.arrow_forward_ios,
+                                    size: 18.sp,
+                                    color: theme.iconTheme.color,
+                                  ),
+                                ),
+                                _buildMenuItem(
+                                  context,
+                                  LocaleKeys.apply_voucher.tr(),
+                                  Icons.card_giftcard,
+                                  lanWidget: Icon(
+                                    Icons.arrow_forward_ios,
+                                    size: 18.sp,
+                                    color: theme.iconTheme.color,
+                                  ),
+                                ),
+                                _buildMenuItem(
+                                  context,
+                                  LocaleKeys.support.tr(),
+                                  Icons.headset_mic,
+                                  lanWidget: Icon(
+                                    Icons.arrow_forward_ios,
+                                    size: 18.sp,
+                                    color: theme.iconTheme.color,
+                                  ),
+                                ),
+                                _buildMenuItem(
+                                  context,
+                                  LocaleKeys.profile_settings.tr(),
+                                  Icons.settings,
+                                  lanWidget: Icon(
+                                    Icons.arrow_forward_ios,
+                                    size: 18.sp,
+                                    color: theme.iconTheme.color,
+                                  ),
+                                ),
+                                _buildMenuItem(
+                                  context,
+                                  LocaleKeys.notifications.tr(),
+                                  Icons.notifications_none,
+                                  lanWidget: Icon(
+                                    Icons.arrow_forward_ios,
+                                    size: 18.sp,
+                                    color: theme.iconTheme.color,
+                                  ),
+                                ),
+                                _buildMenuItem(
+                                  context,
+                                  LocaleKeys.language.tr(),
+                                  Icons.language,
+                                  lanWidget: DropdownButton<String>(
+                                    value: context.locale.languageCode,
+                                    items: const [
+                                      DropdownMenuItem(
+                                        value: "uz",
+                                        child: Row(
+                                          children: [
+                                            Text("🇺🇿 "),
+                                            SizedBox(width: 8),
+                                            Text("Uzbek"),
+                                          ],
+                                        ),
+                                      ),
+                                      DropdownMenuItem(
+                                        value: "en",
+                                        child: Row(
+                                          children: [
+                                            Text("🇬🇧 "),
+                                            SizedBox(width: 8),
+                                            Text("English"),
+                                          ],
+                                        ),
+                                      ),
+                                      DropdownMenuItem(
+                                        value: "ru",
+                                        child: Row(
+                                          children: [
+                                            Text("🇷🇺 "),
+                                            SizedBox(width: 8),
+                                            Text("Русский"),
+                                          ],
+                                        ),
+                                      ),
+                                    ],
+                                    onChanged: (value) {
+                                      if (value == "uz") {
+                                        context.setLocale(
+                                          SupportedLocales.uzLocal,
+                                        );
+                                      } else if (value == "en") {
+                                        context.setLocale(
+                                          SupportedLocales.engLocal,
+                                        );
+                                      } else if (value == "ru") {
+                                        context.setLocale(
+                                          SupportedLocales.ruLocal,
+                                        );
+                                      }
+                                    },
+                                  ),
+                                ),
+                                Padding(
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: 16.w,
+                                    vertical: 14.h,
+                                  ),
+                                  child: Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Row(
+                                        children: [
+                                          Icon(
+                                            Icons.brightness_6,
+                                            color: theme.iconTheme.color,
+                                            size: 22.sp,
+                                          ),
+                                          SizedBox(width: 12.w),
+                                          Text(
+                                            LocaleKeys.theme_mode.tr(),
+                                            style: TextStyle(
+                                              fontSize: 16.sp,
+                                              fontWeight: FontWeight.w500,
+                                              color: theme
+                                                  .textTheme
+                                                  .bodyLarge
+                                                  ?.color,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                      Row(
+                                        children: [
+                                          Icon(
+                                            Icons.wb_sunny,
+                                            color: Colors.yellow,
+                                            size: 22.sp,
+                                          ),
+                                          SizedBox(width: 7.w),
+                                          BlocBuilder<ThemeCubit, ThemeState>(
+                                            builder: (context, state) {
+                                              return Switch(
+                                                value:
+                                                    state.themeMode ==
+                                                    ThemeMode.dark,
+                                                onChanged: (_) => context
+                                                    .read<ThemeCubit>()
+                                                    .toggleTheme(),
+                                              );
+                                            },
+                                          ),
+                                          SizedBox(width: 7.w),
+                                          Icon(
+                                            Icons.nights_stay,
+                                            color: Colors.blueGrey,
+                                            size: 22.sp,
+                                          ),
+                                        ],
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          SizedBox(height: 20.h),
+                          Spacer(),
+                          Container(
+                            margin: EdgeInsets.symmetric(horizontal: 16.w),
+                            decoration: BoxDecoration(
+                              border: Border.all(
+                                color: AppColors.border,
+                                width: 1,
+                              ),
+                              borderRadius: BorderRadius.circular(12.r),
+                              color: AppColors.primary,
+                            ),
+                            child: Material(
+                              color: Colors.transparent,
+                              child: InkWell(
+                                borderRadius: BorderRadius.circular(12.r),
+                                onTap: () => _showLogoutDialog(context),
+                                child: Padding(
+                                  padding: EdgeInsets.symmetric(
+                                    vertical: 11.h,
+                                    horizontal: 11.w,
+                                  ),
+                                  child: Center(
+                                    child: Text(
+                                      LocaleKeys.log_out.tr(),
+                                      style: TextStyle(
+                                        fontSize: 18.sp,
+                                        fontWeight: FontWeight.w600,
+                                        color: AppColors.error,
+                                      ),
                                     ),
                                   ),
                                 ),
                               ),
                             ),
                           ),
-                        ),
-                        SizedBox(height: 33.h),
-                      ],
+                          SizedBox(height: 33.h),
+                        ],
+                      ),
                     ),
-                  )
-                ],
+                  ],
+                ),
               ),
             ),
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
   }
 
-  Widget _buildMenuItem(BuildContext context, String title, IconData iconData,
-      {VoidCallback? onTap}) {
+  Widget _buildMenuItem(
+    BuildContext context,
+    String title,
+    IconData iconData, {
+    VoidCallback? onTap,
+    Widget? lanWidget,
+  }) {
     final theme = Theme.of(context);
     return Material(
       color: Colors.transparent,
@@ -371,8 +540,7 @@ class _ProfilePage2State extends State<ProfilePage2> {
                   ),
                 ),
               ),
-              Icon(Icons.arrow_forward_ios,
-                  size: 18.sp, color: theme.iconTheme.color),
+              if (lanWidget != null) lanWidget,
             ],
           ),
         ),
@@ -395,14 +563,17 @@ class _ProfilePage2State extends State<ProfilePage2> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  "Edit Profile",
-                  style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold),
+                  LocaleKeys.edit_profile.tr(),
+                  style: TextStyle(
+                    fontSize: 18.sp,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
                 SizedBox(height: 12.h),
                 TextField(
                   controller: _nameCtrl,
                   decoration: InputDecoration(
-                    labelText: "Name",
+                    labelText: LocaleKeys.name.tr(),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(6.r),
                     ),
@@ -412,12 +583,13 @@ class _ProfilePage2State extends State<ProfilePage2> {
                 TextField(
                   controller: _emailCtrl,
                   decoration: InputDecoration(
-                    labelText: "Email",
+                    labelText: LocaleKeys.email.tr(),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(6.r),
                     ),
                   ),
                 ),
+
                 SizedBox(height: 12.h),
                 TextField(
                   controller: _phoneCtrl,
@@ -428,6 +600,7 @@ class _ProfilePage2State extends State<ProfilePage2> {
                     ),
                   ),
                 ),
+
                 SizedBox(height: 16.h),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.end,
@@ -445,7 +618,7 @@ class _ProfilePage2State extends State<ProfilePage2> {
                           padding: EdgeInsets.zero,
                         ),
                         child: Text(
-                          "Cancel",
+                          LocaleKeys.cancel.tr(),
                           style: TextStyle(
                             fontSize: 14.sp,
                             color: AppColors.textPrimary,
@@ -476,7 +649,7 @@ class _ProfilePage2State extends State<ProfilePage2> {
                           padding: EdgeInsets.zero,
                         ),
                         child: Text(
-                          "Save",
+                          LocaleKeys.save.tr(),
                           style: TextStyle(
                             fontSize: 14.sp,
                             color: AppColors.textPrimary,
@@ -508,8 +681,11 @@ class _ProfilePage2State extends State<ProfilePage2> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  "Are you sure you want to log out?",
-                  style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w500),
+                  LocaleKeys.are_you_sure_logout.tr(),
+                  style: TextStyle(
+                    fontSize: 16.sp,
+                    fontWeight: FontWeight.w500,
+                  ),
                   textAlign: TextAlign.center,
                 ),
                 SizedBox(height: 17.h),
@@ -529,9 +705,11 @@ class _ProfilePage2State extends State<ProfilePage2> {
                           padding: EdgeInsets.zero,
                         ),
                         child: Text(
-                          "No",
+                          LocaleKeys.no.tr(),
                           style: TextStyle(
-                              fontSize: 14.sp, color: AppColors.textPrimary),
+                            fontSize: 14.sp,
+                            color: AppColors.textPrimary,
+                          ),
                         ),
                       ),
                     ),
@@ -542,7 +720,6 @@ class _ProfilePage2State extends State<ProfilePage2> {
                       child: ElevatedButton(
                         onPressed: () {
                           context.read<ProfileBloc>().add(LogoutEvent());
-                          context.go('sign-in');
                         },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Theme.of(context).primaryColor,
@@ -552,14 +729,16 @@ class _ProfilePage2State extends State<ProfilePage2> {
                           padding: EdgeInsets.zero,
                         ),
                         child: Text(
-                          "Yes",
+                          LocaleKeys.yes.tr(),
                           style: TextStyle(
-                              fontSize: 14.sp, color: AppColors.textPrimary),
+                            fontSize: 14.sp,
+                            color: AppColors.textPrimary,
+                          ),
                         ),
                       ),
                     ),
                   ],
-                )
+                ),
               ],
             ),
           ),

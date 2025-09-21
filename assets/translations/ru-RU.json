@@ -15,5 +15,25 @@
   "check_country_code": "Проверьте код страны и введите свой номер телефона.",
   "enter_phone_number": "Введите номер телефона",
   "phone_number_error": "В номере телефона ошибка",
-  "get_sms_code": "получить смс-код"
+  "get_sms_code": "получить смс-код",
+
+  "no_profile_data": "Нет данных профиля",
+  "profile": "Профиль",
+  "edit_profile": "Редактировать профиль",
+  "apply_voucher": "Применить ваучер",
+  "support": "Поддержка",
+  "profile_settings": "Настройки профиля",
+  "notifications": "Уведомления",
+  "language": "Язык",
+  "theme_mode": "Тема",
+  "log_out": "Выйти",
+  "are_you_sure_logout": "Вы уверены, что хотите выйти?",
+  "cancel": "Отмена",
+  "save": "Сохранить",
+  "yes": "Да",
+  "no": "Нет",
+  "name": "Имя",
+  "email": "Электронная почта",
+  "phone": "Телефон"
+
 }

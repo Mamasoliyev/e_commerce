@@ -15,5 +15,25 @@
   "check_country_code": "Check the country code and enter your phone number.",
   "enter_phone_number": "Enter phone number",
   "phone_number_error": "Phone number is invalid",
-  "get_sms_code": "Get SMS code"
+  "get_sms_code": "Get SMS code",
+
+  "no_profile_data": "No profile data",
+  "profile": "Profile",
+  "edit_profile": "Edit Profile",
+  "apply_voucher": "Apply Voucher",
+  "support": "Support",
+  "profile_settings": "Profile Settings",
+  "notifications": "Notifications",
+  "language": "Language",
+  "theme_mode": "Theme mode",
+  "log_out": "Log Out",
+  "are_you_sure_logout": "Are you sure you want to log out?",
+  "cancel": "Cancel",
+  "save": "Save",
+  "yes": "Yes",
+  "no": "No",
+  "name": "Name",
+  "email": "Email",
+  "phone": "Phone"
+
 }

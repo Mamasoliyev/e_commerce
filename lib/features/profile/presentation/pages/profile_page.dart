@@ -64,14 +64,12 @@ class _ProfilePageState extends State<ProfilePage> {
       appBar: AppBar(
         title: const Text('Profile'),
         actions: [
-          IconButton( 
+          IconButton(
             onPressed: () {
-    context.read<ProfileBloc>().add(
-                LogoutEvent(),
-              );
-              
+              context.read<ProfileBloc>().add(LogoutEvent());
             },
-           icon: Icon(Icons.logout))
+            icon: Icon(Icons.logout),
+          ),
         ],
       ),
       body: BlocConsumer<ProfileBloc, ProfileState>(

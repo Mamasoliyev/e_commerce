@@ -34,6 +34,8 @@ splash-remove:
 
 setup: clean get gen locale splash
 
+refresh: clean get
+
 help:
 	@echo ""
 	@echo "🚀 Flutter Makefile Commands:"
