@@ -18,7 +18,6 @@ class _PhoneSmsCodePageState extends State<PhoneSmsCodePage> {
   @override
   Widget build(BuildContext context) {
     final verificationId = GoRouterState.of(context).extra as String;
-
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
@@ -31,7 +30,7 @@ class _PhoneSmsCodePageState extends State<PhoneSmsCodePage> {
       body: BlocListener<AuthBloc, AuthState>(
         listener: (context, state) {
           if (state is Authenticated) {
-            context.go("/home");
+            context.go("/");
           }
           if (state is AuthFailure) {
             ScaffoldMessenger.of(context).showSnackBar(
@@ -74,17 +73,17 @@ class _PhoneSmsCodePageState extends State<PhoneSmsCodePage> {
                     onPressed: isLoading || smsCode.length != 6
                         ? null
                         : () {
-                            context.read<AuthBloc>().add(
-                                  VerifyPhoneCodeRequested(
-                                    verificationId,
-                                    smsCode,
-                                  ),
-                                );
-                          },
+                      context.read<AuthBloc>().add(
+                        VerifyPhoneCodeRequested(
+                          verificationId,
+                          smsCode,
+                        ),
+                      );
+                    },
                     child: isLoading
                         ? const CircularProgressIndicator(
-                            color: Colors.white,
-                          )
+                      color: Colors.white,
+                    )
                         : const Text("подтверждать"),
                   );
                 },

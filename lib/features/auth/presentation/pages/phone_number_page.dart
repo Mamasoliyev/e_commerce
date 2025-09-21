@@ -26,7 +26,6 @@ class _PhoneNumberPageState extends State<PhoneNumberPage> {
       filter: {"#": RegExp(r'[0-9]')},
       type: MaskAutoCompletionType.lazy,
     );
-
     return Scaffold(
       body: BlocListener<AuthBloc, AuthState>(
         listener: (context, state) {
@@ -61,7 +60,7 @@ class _PhoneNumberPageState extends State<PhoneNumberPage> {
                   Text(
                     "ваш номер телефона",
                     style:
-                        TextStyle(fontSize: 22.sp, fontWeight: FontWeight.bold),
+                    TextStyle(fontSize: 22.sp, fontWeight: FontWeight.bold),
                   ),
                   SizedBox(height: 8.h),
                   Text(
@@ -101,7 +100,6 @@ class _PhoneNumberPageState extends State<PhoneNumberPage> {
                             }
                             return null;
                           },
-
                         ),
                       ),
                     ],
@@ -114,22 +112,22 @@ class _PhoneNumberPageState extends State<PhoneNumberPage> {
                         onPressed: isLoading
                             ? null
                             : () {
-                                if (_formKey.currentState!.validate()) {
-                                  final fullPhone =
-                                      "$countryCode${phoneNumberController.text.replaceAll(" ", "")}";
-                                  context
-                                      .read<AuthBloc>()
-                                      .add(PhoneSignInRequested(fullPhone));
-                                }
-                              },
+                          if (_formKey.currentState!.validate()) {
+                            final fullPhone =
+                                "$countryCode${phoneNumberController.text.replaceAll(" ", "")}";
+                            context
+                                .read<AuthBloc>()
+                                .add(PhoneSignInRequested(fullPhone));
+                          }
+                        },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.primary,
                           minimumSize: const Size(double.infinity, 50),
                         ),
                         child: isLoading
                             ? const CircularProgressIndicator(
-                                color: Colors.white,
-                              )
+                          color: Colors.white,
+                        )
                             : const Text("получить смс-код"),
                       );
                     },

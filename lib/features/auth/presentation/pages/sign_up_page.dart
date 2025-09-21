@@ -27,7 +27,7 @@ class _SignUpPageState extends State<SignUpPage> {
     return BlocListener<AuthBloc, AuthState>(
       listener: (context, state) {
         if (state is Authenticated) {
-          Navigator.pop(context); // yoki context.go("/") qilsa ham bo‘ladi
+          context.go('/');
         } else if (state is AuthFailure) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text(state.message)),
@@ -163,7 +163,6 @@ class _SignUpPageState extends State<SignUpPage> {
                                 passwordController.text.trim(),
                               ),
                             );
-                            context.go("/sign-in");
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xFFDCD7A0),

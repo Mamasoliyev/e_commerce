@@ -25,8 +25,9 @@ class _SignInPageState extends State<SignInPage> {
   Widget build(BuildContext context) {
     return BlocListener<AuthBloc, AuthState>(
       listener: (context, state) {
-        if (2==5) {
-          // context.go("/home");
+        if (state is Authenticated) {
+          context.go('/');
+
         } else if (state is AuthFailure) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text(state.message)),
@@ -131,7 +132,6 @@ class _SignInPageState extends State<SignInPage> {
                                 passwordController.text.trim(),
                               ),
                             );
-                        context.go('/home');
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.primary,
@@ -181,6 +181,7 @@ class _SignInPageState extends State<SignInPage> {
                             context
                                 .read<AuthBloc>()
                                 .add(GoogleSignInRequested());
+
                           },
                           style: ButtonStyle(
                             shape: WidgetStateProperty.all(
@@ -205,6 +206,7 @@ class _SignInPageState extends State<SignInPage> {
                                 .read<AuthBloc>()
 
                                 .add(FacebookSignInRequested());
+
                           },
                           style: ButtonStyle(
                             shape: WidgetStateProperty.all(
@@ -228,6 +230,7 @@ class _SignInPageState extends State<SignInPage> {
                             context
                                 .read<AuthBloc>()
                                 .add(AppleSignInRequested());
+
                           },
                           style: ButtonStyle(
                             shape: WidgetStateProperty.all(

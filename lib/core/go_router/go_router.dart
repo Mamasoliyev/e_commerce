@@ -2,6 +2,7 @@ import 'package:e_commerce/features/auth/presentation/pages/onboarding_page.dart
 import 'package:e_commerce/features/auth/presentation/pages/phone_number_page.dart';
 import 'package:e_commerce/features/auth/presentation/pages/sign_in_page.dart';
 import 'package:e_commerce/features/home/presentations/pages/profile_page.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -11,6 +12,7 @@ import '../../features/auth/presentation/pages/splash_page.dart';
 import '../../features/home/presentations/pages/cart_page.dart';
 import '../../features/home/presentations/pages/favorite_page.dart';
 import '../../features/home/presentations/pages/home_page.dart';
+import '../../features/home/presentations/pages/navigation_page.dart';
 import '../../features/home/presentations/pages/search_page.dart';
 import '../../features/profile/presentation/pages/profile_page.dart';
 
@@ -69,6 +71,10 @@ final GoRouter router = GoRouter(
       builder: (context, state) => const HomePage(),
     ),
     GoRoute(
+      path: "/",
+      builder: (context, state) => const NavigationPage(),
+    ),
+    GoRoute(
       path: "/search",
       builder: (context, state) => const SearchPage(),
     ),
@@ -85,8 +91,8 @@ final GoRouter router = GoRouter(
     GoRoute(
       path: "/profile2",
       builder: (context, state) {
-        // final uid = FirebaseAuth.instance.currentUser?.uid ?? "";
-        return ProfilePage2();
+        final uid = FirebaseAuth.instance.currentUser?.uid ?? "";
+        return ProfilePage2(uid: uid,);
       },
     ),
   ],
