@@ -37,7 +37,6 @@ class _HomePageState extends State<HomePage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // 🔹 Banners (Carousel)
                     if (state.banners.isNotEmpty)
                       CarouselSlider(
                         options: CarouselOptions(
@@ -59,7 +58,6 @@ class _HomePageState extends State<HomePage> {
 
                     SizedBox(height: 20.h),
 
-                    // 🔹 Categories (Grid)
                     Padding(
                       padding: EdgeInsets.symmetric(horizontal: 16.w),
                       child: Text(
@@ -71,43 +69,44 @@ class _HomePageState extends State<HomePage> {
                       ),
                     ),
                     SizedBox(height: 10.h),
-                    GridView.builder(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      padding: EdgeInsets.symmetric(horizontal: 16.w),
-                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: 3,
-                        mainAxisSpacing: 10.h,
-                        crossAxisSpacing: 10.w,
-                        childAspectRatio: 0.8,
-                      ),
-                      itemCount: state.categories.length,
-                      itemBuilder: (context, index) {
-                        final category = state.categories[index];
-                        return Column(
-                          children: [
-                            Expanded(
-                              child: ClipRRect(
-                                borderRadius: BorderRadius.circular(10),
-                                child: Image.network(
-                                  category.iconUrl,
-                                  fit: BoxFit.cover,
+                    SizedBox(height: 10.h),
+                    SizedBox(
+                      height: 120.h,
+                      child: ListView.builder(
+                        scrollDirection: Axis.horizontal,
+                        itemCount: state.categories.length,
+                        padding: EdgeInsets.symmetric(horizontal: 16.w),
+                        itemBuilder: (context, index) {
+                          final category = state.categories[index];
+                          return Container(
+                            width: 100.w,
+                            margin: EdgeInsets.only(right: 10.w),
+                            child: Column(
+                              children: [
+                                Expanded(
+                                  child: ClipRRect(
+                                    borderRadius: BorderRadius.circular(10),
+                                    child: Image.network(
+                                      category.iconUrl,
+                                      fit: BoxFit.cover,
+                                      width: 100.w,
+                                    ),
+                                  ),
                                 ),
-                              ),
+                                SizedBox(height: 5.h),
+                                Text(
+                                  category.name['en'] ?? 'No name',
+                                  style: TextStyle(fontSize: 14.sp),
+                                  textAlign: TextAlign.center,
+                                ),
+                              ],
                             ),
-                            SizedBox(height: 5.h),
-                            Text(
-                               category.name['en'] ?? 'No name',
-                              style: TextStyle(fontSize: 14.sp),
-                            ),
-                          ],
-                        );
-                      },
+                          );
+                        },
+                      ),
                     ),
-
                     SizedBox(height: 20.h),
 
-                    // 🔹 Products (ListView horizontal)
                     Padding(
                       padding: EdgeInsets.symmetric(horizontal: 16.w),
                       child: Text(
@@ -120,7 +119,7 @@ class _HomePageState extends State<HomePage> {
                     ),
                     SizedBox(height: 10.h),
                     SizedBox(
-                      height: 220.h,
+                      height: 260.h,
                       child: ListView.builder(
                         scrollDirection: Axis.horizontal,
                         itemCount: state.products.length,
@@ -129,50 +128,50 @@ class _HomePageState extends State<HomePage> {
                           return Container(
                             width: 180.w,
                             margin: EdgeInsets.symmetric(horizontal: 8.w),
-                            child: Card(
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: Column(
-                                children: [
-                                  Expanded(
-                                    child: ClipRRect(
-                                      borderRadius: BorderRadius.circular(12),
-                                      child: Image.network(
-                                        product.images[0],
-                                        fit: BoxFit.cover,
-                                        width: double.infinity,
-                                      ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Card(
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  child: ClipRRect(
+                                    borderRadius: BorderRadius.circular(12),
+                                    child: Image.network(
+                                      product.images[0],
+                                      fit: BoxFit.cover,
+                                      height: 180.h,
+                                      width: double.infinity,
                                     ),
                                   ),
-                                  Padding(
-                                    padding: EdgeInsets.all(8.w),
-                                    child: Column(
-                                      children: [
-                                        Text(
-                                          product.name,
-                                          style: TextStyle(
-                                            fontWeight: FontWeight.bold,
-                                            fontSize: 14.sp,
-                                          ),
-                                        ),
-                                        Text(
-                                          "\$${product.price.toStringAsFixed(2)}",
-                                          style: TextStyle(
-                                            fontWeight: FontWeight.bold,
-                                            color: Colors.green,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
+                                ),
+
+                                SizedBox(height: 6.h),
+
+                                Text(
+                                  product.name,
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 14.sp,
                                   ),
-                                ],
-                              ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                Text(
+                                  "\$${product.price.toStringAsFixed(2)}",
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    color: Colors.green,
+                                    fontSize: 13.sp,
+                                  ),
+                                ),
+                              ],
                             ),
                           );
                         },
                       ),
-                    ),
+                    )
+
                   ],
                 ),
               ),

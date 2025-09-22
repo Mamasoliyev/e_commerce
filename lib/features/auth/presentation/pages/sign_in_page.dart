@@ -39,6 +39,7 @@ class _SignInPageState extends State<SignInPage> {
       child: BlocBuilder<AuthBloc, AuthState>(
         builder: (context, state) {
           return Scaffold(
+            backgroundColor: Color(0xFFD7D7D7),
             body: Padding(
               padding: EdgeInsets.only(
                 top: 40.h,

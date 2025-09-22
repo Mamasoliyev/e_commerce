@@ -187,7 +187,7 @@ class _ProfilePage2State extends State<ProfilePage2> {
                           child: Column(
                             children: [
                               Stack(
-                                alignment: AlignmentGeometry.center,
+                                alignment: Alignment.center,
                                 children: [
                                   CircleAvatar(
                                     radius: 80.r,
