@@ -56,7 +56,6 @@ final GoRouter router = GoRouter(
       path: "/favorite",
       builder: (context, state) => const FavoritePage(),
     ),
-    GoRoute(path: "/cart", builder: (context, state) => const CartPage()),
 
     GoRoute(
       path: "/profile2",
@@ -77,6 +76,15 @@ final GoRouter router = GoRouter(
         return ProductDetails(product: product);
       },
     ),
+    GoRoute(path: "/card",
+    builder: (context, state) {
+      final product = state.extra as Product?;
+      if (product == null) {
+        return const CartPage();
+      }
+      return CartPage(initialProduct: product, initialQuantity : 1);
+    },
+    )
   ],
 
   errorBuilder: (context, state) =>
