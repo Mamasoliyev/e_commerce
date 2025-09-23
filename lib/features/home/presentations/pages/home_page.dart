@@ -1,7 +1,11 @@
+
+import 'dart:async';
+
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import '../../domain/entities/product.dart';
 import '../bloc/home_bloc.dart';
 import '../bloc/home_event.dart';
 import '../bloc/home_state.dart';
@@ -14,11 +18,16 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
+
+
   @override
   void initState() {
     super.initState();
+
+
     context.read<HomeBloc>().add(LoadHomeData());
   }
+
 
   @override
   Widget build(BuildContext context) {
@@ -31,6 +40,7 @@ class _HomePageState extends State<HomePage> {
         } else if (state is HomeError) {
           return Scaffold(body: Center(child: Text("Error: ${state.message}")));
         } else if (state is HomeLoaded) {
+
           return Scaffold(
             body: SafeArea(
               child: SingleChildScrollView(
@@ -118,61 +128,21 @@ class _HomePageState extends State<HomePage> {
                       ),
                     ),
                     SizedBox(height: 10.h),
-                    SizedBox(
-                      height: 260.h,
-                      child: ListView.builder(
-                        scrollDirection: Axis.horizontal,
-                        itemCount: state.products.length,
-                        itemBuilder: (context, index) {
-                          final product = state.products[index];
-                          return Container(
-                            width: 180.w,
-                            margin: EdgeInsets.symmetric(horizontal: 8.w),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Card(
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
-                                  child: ClipRRect(
-                                    borderRadius: BorderRadius.circular(12),
-                                    child: Image.network(
-                                      product.images[0],
-                                      fit: BoxFit.cover,
-                                      height: 180.h,
-                                      width: double.infinity,
-                                    ),
-                                  ),
-                                ),
-
-                                SizedBox(height: 6.h),
-
-                                Text(
-                                  product.name,
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 14.sp,
-                                  ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                                Text(
-                                  "\$${product.price.toStringAsFixed(2)}",
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    color: Colors.green,
-                                    fontSize: 13.sp,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          );
-                        },
-                      ),
-                    )
-
-                  ],
+            GridView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 2,
+                mainAxisSpacing: 10,
+                crossAxisSpacing: 10,
+                childAspectRatio: 0.69,
+              ),
+              itemCount: state.products.length,
+              itemBuilder: (context, index) {
+                return ProductCard(product: state.products[index]);
+              },
+            ),
+            ],
                 ),
               ),
             ),
@@ -180,6 +150,97 @@ class _HomePageState extends State<HomePage> {
         }
         return const SizedBox.shrink();
       },
+    );
+  }
+}
+
+class ProductCard extends StatefulWidget {
+  final Product product;
+  const ProductCard({super.key, required this.product});
+
+  @override
+  State<ProductCard> createState() => _ProductCardState();
+}
+
+class _ProductCardState extends State<ProductCard> {
+  late final PageController _pageController;
+  int _currentPage = 0;
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    _pageController = PageController();
+
+    if (widget.product.images.isNotEmpty) {
+      _timer = Timer.periodic(const Duration(seconds: 3), (timer) {
+        if (_currentPage < widget.product.images.length - 1) {
+          _currentPage++;
+        } else {
+          _currentPage = 0;
+        }
+
+        if (_pageController.hasClients) {
+          _pageController.animateToPage(
+            _currentPage,
+            duration: const Duration(milliseconds: 400),
+            curve: Curves.easeInOut,
+          );
+        }
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    _pageController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final product = widget.product;
+
+    return Container(
+      margin: const EdgeInsets.all(8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Card(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: SizedBox(
+              height: 180,
+              child: PageView.builder(
+                controller: _pageController,
+                itemCount: product.images.length,
+                itemBuilder: (context, index) {
+                  return Image.network(
+                    product.images[index],
+                    fit: BoxFit.cover,
+                  );
+                },
+              ),
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            product.name,
+            style: const TextStyle(fontWeight: FontWeight.bold),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          Text(
+            "\$${product.price.toStringAsFixed(2)}",
+            style: const TextStyle(
+              fontWeight: FontWeight.bold,
+              color: Colors.green,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
