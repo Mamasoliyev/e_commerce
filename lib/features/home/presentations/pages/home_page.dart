@@ -1,10 +1,10 @@
-
 import 'dart:async';
 
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:go_router/go_router.dart';
 import '../../domain/entities/product.dart';
 import '../bloc/home_bloc.dart';
 import '../bloc/home_event.dart';
@@ -18,16 +18,12 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-
-
   @override
   void initState() {
     super.initState();
 
-
     context.read<HomeBloc>().add(LoadHomeData());
   }
-
 
   @override
   Widget build(BuildContext context) {
@@ -40,7 +36,6 @@ class _HomePageState extends State<HomePage> {
         } else if (state is HomeError) {
           return Scaffold(body: Center(child: Text("Error: ${state.message}")));
         } else if (state is HomeLoaded) {
-
           return Scaffold(
             body: SafeArea(
               child: SingleChildScrollView(
@@ -128,21 +123,27 @@ class _HomePageState extends State<HomePage> {
                       ),
                     ),
                     SizedBox(height: 10.h),
-            GridView.builder(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                mainAxisSpacing: 10,
-                crossAxisSpacing: 10,
-                childAspectRatio: 0.69,
-              ),
-              itemCount: state.products.length,
-              itemBuilder: (context, index) {
-                return ProductCard(product: state.products[index]);
-              },
-            ),
-            ],
+                    GridView.builder(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: 2,
+                        mainAxisSpacing: 10,
+                        crossAxisSpacing: 10,
+                        childAspectRatio: 0.69,
+                      ),
+                      itemCount: state.products.length,
+                      itemBuilder: (context, index) {
+                        return InkWell(
+                          onTap: () {
+                            final product = state.products[index];
+                            context.push("/product-detail", extra: product);
+                          },
+                          child: ProductCard(product: state.products[index]),
+                        );
+                      },
+                    ),
+                  ],
                 ),
               ),
             ),
