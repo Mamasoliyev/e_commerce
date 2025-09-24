@@ -17,6 +17,7 @@ class SplashPage extends StatelessWidget {
       }
     });
     return Scaffold(
+      backgroundColor: Color(0xFFD7D7D7),
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,

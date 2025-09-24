@@ -20,7 +20,6 @@ class BlocScope extends StatelessWidget {
         BlocProvider(create: (context) => sl<HomeBloc>()),
         BlocProvider(create: (context) => sl<ProfileBloc>()),
 
-
       ],
       child: child,
     );

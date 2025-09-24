@@ -1,10 +1,11 @@
-import 'package:curved_navbar_plus/curved_navbar_plus.dart';
 import 'package:e_commerce/features/home/presentations/pages/cart_page.dart';
 import 'package:e_commerce/features/home/presentations/pages/favorite_page.dart';
 import 'package:e_commerce/features/home/presentations/pages/home_page.dart';
 import 'package:e_commerce/features/home/presentations/pages/profile_page.dart';
+import 'package:e_commerce/features/home/presentations/pages/search_page.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:animated_bottom_navigation_bar/animated_bottom_navigation_bar.dart';
 
 class NavigationPage extends StatefulWidget {
   const NavigationPage({super.key});
@@ -19,26 +20,33 @@ class _NavigationPageState extends State<NavigationPage> {
   final List<Widget> _pages = [
     const HomePage(),
     CartPage(),
-    const FavoritePage(),
+    SearchPage(),
+    FavoritePage(),
     ProfilePage2(uid: FirebaseAuth.instance.currentUser?.uid ?? ""),
   ];
+
+  final List<String> _titles = ["Home", "Card", "Search", "Favorite", "Profile"];
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      appBar: AppBar(
+        title: Text(_titles[_currentIndex]),
+      ),
       body: _pages[_currentIndex],
-      bottomNavigationBar: CurvedNavBar(
-        currentIndex: _currentIndex,
+      bottomNavigationBar: AnimatedBottomNavigationBar(
+        icons: const [Icons.home, Icons.card_giftcard, Icons.search, Icons.favorite, Icons.person],
+        activeIndex: _currentIndex,
+        gapLocation: GapLocation.none,
+        notchSmoothness: NotchSmoothness.defaultEdge,
+        leftCornerRadius: 32,
+        rightCornerRadius: 32,
         onTap: (index) {
           setState(() => _currentIndex = index);
         },
-        icons: const [
-          Icons.home,
-          Icons.fastfood,
-          Icons.bar_chart,
-          Icons.person,
-        ],
-        labels: const ["Home", "Food", "Stats", "Profile"],
+        activeColor: Colors.blue,
+        inactiveColor: Colors.grey,
+        backgroundColor: Colors.white,
       ),
     );
   }
