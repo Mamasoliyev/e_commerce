@@ -16,7 +16,6 @@ import '../../features/home/presentations/pages/favorite_page.dart';
 import '../../features/home/presentations/pages/home_page.dart';
 import '../../features/home/presentations/pages/navigation_page.dart';
 import '../../features/home/presentations/pages/search_page.dart';
-import '../../features/profile/presentation/pages/profile_page.dart';
 
 final GoRouter router = GoRouter(
   initialLocation: "/splash",
@@ -77,13 +76,7 @@ final GoRouter router = GoRouter(
       },
     ),
     GoRoute(path: "/card",
-    builder: (context, state) {
-      final product = state.extra as Product?;
-      if (product == null) {
-        return const CartPage();
-      }
-      return CartPage(initialProduct: product, initialQuantity : 1);
-    },
+    builder: (context, state) => CartPage()
     )
   ],
 

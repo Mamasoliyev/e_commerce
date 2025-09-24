@@ -25,7 +25,7 @@ class _NavigationPageState extends State<NavigationPage> {
     ProfilePage2(uid: FirebaseAuth.instance.currentUser?.uid ?? ""),
   ];
 
-  final List<String> _titles = ["Home", "Card", "Search", "Favorite", "Profile"];
+  final List<String> _titles = ["Home", "Cart", "Search", "Favorite", "Profile"];
 
   @override
   Widget build(BuildContext context) {

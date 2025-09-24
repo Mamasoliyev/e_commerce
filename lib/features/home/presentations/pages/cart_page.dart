@@ -1,90 +1,166 @@
-import 'package:e_commerce/features/home/domain/entities/product.dart';
+import 'package:e_commerce/core/style/app_color.dart';
+import 'package:e_commerce/features/home/presentations/bloc/cart_block.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../bloc/cart_event.dart';
+import '../bloc/cart_state.dart';
 
-class CartPage extends StatefulWidget {
-  final Product? initialProduct;
-  final int initialQuantity;
-
-  const CartPage({super.key, this.initialProduct, this.initialQuantity = 1});
-
-  @override
-  State<CartPage> createState() => _CartPageState();
-}
-
-class _CartPageState extends State<CartPage> {
-  final Map<Product, int> _cartItems = {};
-
-  @override
-  void initState() {
-    super.initState();
-    if (widget.initialProduct != null) {
-      _cartItems[widget.initialProduct!] = widget.initialQuantity;
-    }
-  }
-
-  void _addItem(Product product) {
-    setState(() {
-      _cartItems[product] = (_cartItems[product] ?? 0) + 1;
-    });
-  }
-
-  void _removeItem(Product product) {
-    setState(() {
-      if (_cartItems[product]! > 1) {
-        _cartItems[product] = _cartItems[product]! - 1;
-      } else {
-        _cartItems.remove(product);
-      }
-    });
-  }
-
-  void _deleteItem(Product product) {
-    setState(() {
-      _cartItems.remove(product);
-    });
-  }
+class CartPage extends StatelessWidget {
+  const CartPage({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: _cartItems.isEmpty
-          ? const Center(child: Text("your cart is empty"))
-          : ListView.builder(
-              itemCount: _cartItems.length,
-              itemBuilder: (context, index) {
-                final product = _cartItems.keys.elementAt(index);
-                final quantity = _cartItems[product]!;
-                return Card(
-                  margin: EdgeInsets.only(bottom: 10.h),
-                  child: ListTile(
-                    leading: Image.network(product.images[0]),
-                    title: Text(product.name),
-                    subtitle: Text(
-                      "\$${product.price.toStringAsFixed(2)} x $quantity",
+    return BlocBuilder<CartBloc, CartState>(
+      builder: (context, state) {
+        return Scaffold(
+          body: state.items.isEmpty
+              ? const Center(child: Text("Cart is empty"))
+              : Column(
+                  children: [
+                    Expanded(
+                      child: ListView.builder(
+                        padding: const EdgeInsets.all(12),
+                        itemCount: state.items.length,
+                        itemBuilder: (context, index) {
+                          final item = state.items[index];
+                          return Card(
+                            elevation: 4,
+                            margin: const EdgeInsets.symmetric(vertical: 8),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.all(12),
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.center,
+                                children: [
+                                  Image.network(
+                                    item.imageUrl,
+                                    width: 70,
+                                    height: 70,
+                                    fit: BoxFit.cover,
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          item.name,
+                                          style: const TextStyle(
+                                            fontWeight: FontWeight.bold,
+                                            fontSize: 16,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 4),
+                                        Text(
+                                          "\$${item.price.toStringAsFixed(2)}",
+                                          style: const TextStyle(
+                                            color: Colors.grey,
+                                            fontSize: 14,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  Column(
+                                    crossAxisAlignment: CrossAxisAlignment.end,
+                                    children: [
+                                      IconButton(
+                                        icon: const Icon(
+                                          Icons.delete,
+                                          color: AppColors.darkTextSecondary,
+                                        ),
+                                        onPressed: () {
+                                          context.read<CartBloc>().add(
+                                                RemoveFromCart(item.id),
+                                              );
+                                        },
+                                      ),
+                                      Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          IconButton(
+                                            icon: const Icon(Icons.remove),
+                                            onPressed: () {
+                                              context.read<CartBloc>().add(
+                                                    DecreaseQuantity(item.id),
+                                                  );
+                                            },
+                                          ),
+                                          Text("${item.quantity}"),
+                                          IconButton(
+                                            icon: const Icon(Icons.add),
+                                            onPressed: () {
+                                              context.read<CartBloc>().add(
+                                                    IncreaseQuantity(item.id),
+                                                  );
+                                            },
+                                          ),
+                                        ],
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        },
+                      ),
                     ),
-                    trailing: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        IconButton(
-                          onPressed: () => _removeItem(product),
-                          icon: Icon(Icons.remove),
-                        ),
-                        Text("$quantity"),
-                        IconButton(
-                          onPressed: () => _addItem(product),
-                          icon: Icon(Icons.add),
-                        ),
-                        IconButton(
-                          onPressed: () => _deleteItem(product),
-                          icon: Icon(Icons.delete),
-                        ),
-                      ],
+                    Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Text(
+                            "Total: \$${state.total.toStringAsFixed(2)}",
+                            style: const TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          ElevatedButton(
+                            onPressed: () {
+                              showDialog(
+                                context: context,
+                                builder: (_) => AlertDialog(
+                                  title: const Text("Checkout"),
+                                  content: const Text(
+                                    "Cash on Delivery confirmed!",
+                                  ),
+                                  actions: [
+                                    TextButton(
+                                      onPressed: () {
+                                        Navigator.pop(context);
+                                        context.read<CartBloc>().add(
+                                              CheckoutCart(),
+                                            );
+                                      },
+                                      child: const Text("OK"),
+                                    ),
+                                  ],
+                                ),
+                              );
+                            },
+                            style: ElevatedButton.styleFrom(
+                              minimumSize: const Size(double.infinity, 50),
+                              backgroundColor: AppColors.primary,
+                            ),
+                            child: const Text(
+                              "Checkout",
+                              style: TextStyle(color: Colors.black),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                );
-              },
-            ),
+                  ],
+                ),
+        );
+      },
     );
   }
 }
