@@ -1,56 +1,38 @@
-// // data/models/order_model.dart
-// import 'package:freezed_annotation/freezed_annotation.dart';
-// import '../../domain/entities/order_entity.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:e_commerce/features/profile/domain/entities/order_entity.dart';
+import 'order_item_model.dart';
 
-// part 'order_model.freezed.dart';
-// part 'order_model.g.dart';
+class OrderModel extends OrderEntity {
+  OrderModel({
+    required super.id,
+    required super.items,
+    required super.totalPrice,
+    required super.status,
+    super.shippingAddress,
+    required super.createdAt,
+    super.updatedAt,
+  });
 
-// @freezed
-// abstract class OrderItemModel with _$OrderItemModel implements OrderItemEntity {
-//   const factory OrderItemModel({
-//     required String productId,
-//     required String name,
-//     required double price,
-//     required int qty,
-//     String? variant,
-//   }) = _OrderItemModel;
+  factory OrderModel.fromDoc(DocumentSnapshot doc) {
+    final data = doc.data() as Map<String, dynamic>? ?? {};
+    final itemsRaw = data['items'] as List<dynamic>? ?? [];
+    final items = itemsRaw
+        .map((e) => OrderItemModel.fromJson(Map<String, dynamic>.from(e)))
+        .toList();
 
-//   factory OrderItemModel.fromJson(Map<String, dynamic> json) =>
-//       _$OrderItemModelFromJson(json);
-// }
+    final Timestamp? createdTs = data['createdAt'] as Timestamp?;
+    final Timestamp? updatedTs = data['updatedAt'] as Timestamp?;
 
-// @freezed
-// abstract class OrderModel with _$OrderModel implements OrderEntity {
-//   const factory OrderModel({
-//     required String orderId,
-//     required List<OrderItemModel> items,
-//     required double totalPrice,
-//     required String status,
-//     required Map<String, dynamic> shippingAddress,
-//     required DateTime createdAt,
-//     required DateTime updatedAt,
-//   }) = _OrderModel;
-
-//   factory OrderModel.fromJson(Map<String, dynamic> json, String orderId) {
-//     return OrderModel(
-//       orderId: orderId,
-//       items: (json['items'] as List<dynamic>? ?? [])
-//           .map((e) => OrderItemModel.fromJson(Map<String, dynamic>.from(e)))
-//           .toList(),
-//       totalPrice: (json['totalPrice'] as num).toDouble(),
-//       status: json['status'],
-//       shippingAddress: Map<String, dynamic>.from(json['shippingAddress'] ?? {}),
-//       createdAt: (json['createdAt'] as Timestamp).toDate(),
-//       updatedAt: (json['updatedAt'] as Timestamp).toDate(),
-//     );
-//   }
-
-//   Map<String, dynamic> toJson() => {
-//     'items': items.map((i) => i.toJson()).toList(),
-//     'totalPrice': totalPrice,
-//     'status': status,
-//     'shippingAddress': shippingAddress,
-//     'createdAt': createdAt,
-//     'updatedAt': updatedAt,
-//   };
-// }
+    return OrderModel(
+      id: doc.id,
+      items: items,
+      totalPrice: (data['totalPrice'] ?? 0).toDouble(),
+      status: data['status'] ?? '',
+      shippingAddress: data['shippingAddress'] != null
+          ? Map<String, dynamic>.from(data['shippingAddress'])
+          : null,
+      createdAt: createdTs?.toDate() ?? DateTime.now(),
+      updatedAt: updatedTs?.toDate(),
+    );
+  }
+}

@@ -1,0 +1,51 @@
+import 'package:e_commerce/features/home/domain/entities/product.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:go_router/go_router.dart';
+
+class ProductDetails extends StatefulWidget {
+  final Product product;
+  const ProductDetails({super.key, required this.product});
+
+  @override
+  State<ProductDetails> createState() => _ProductDetailsState();
+}
+
+class _ProductDetailsState extends State<ProductDetails> {
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text(widget.product.name)),
+      body: Padding(
+        padding: EdgeInsets.all(16.w),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Image.network(
+              widget.product.images[0],
+              fit: BoxFit.cover,
+              height: 300.h,
+              width: double.infinity,
+            ),
+            SizedBox(height: 20.h),
+            Text(
+              widget.product.name,
+              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 24.sp),
+            ),
+            Text(
+              "\$${widget.product.price.toStringAsFixed(2)}",
+              style: TextStyle(fontWeight: FontWeight.bold, color: Colors.green, fontSize: 20.sp),
+            ),
+            SizedBox(height: 20.h),
+            ElevatedButton(
+              onPressed: () {
+                context.push('/card', extra: widget.product);
+              },
+              child: const Text("Add to Cart"),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

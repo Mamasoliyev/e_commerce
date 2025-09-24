@@ -1,7 +1,18 @@
-import 'package:e_commerce/features/auth/data/models/user_model.dart';
+import 'dart:io';
+
+import 'package:e_commerce/features/profile/data/models/order_model.dart';
+import 'package:e_commerce/features/profile/domain/entities/user_entity.dart';
+
 
 abstract class ProfileRemoteDataSource {
-  Future<UserModel> getUserProfile();
-  Future<void> updateUserProfile(UserModel user);
+  Future<UserEntity> getUser(String uid);
+  Future<void> updateUserFields(String uid, Map<String, dynamic> fields);
+  Future<String> uploadProfileImage(
+    File file,
+    String uid,
+  ); // returns download URL
+  Future<List<OrderModel>> getUserOrders(String uid);
+
   Future<void> logout();
+
 }

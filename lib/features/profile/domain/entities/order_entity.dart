@@ -1,28 +1,21 @@
-// domain/entities/order_entity.dart
-import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:e_commerce/features/profile/domain/entities/order_item_entity.dart';
 
-part 'order_entity.freezed.dart';
+class OrderEntity {
+  final String id;
+  final List<OrderItem> items;
+  final double totalPrice;
+  final String status;
+  final Map<String, dynamic>? shippingAddress;
+  final DateTime createdAt;
+  final DateTime? updatedAt;
 
-@freezed
-abstract class OrderItemEntity with _$OrderItemEntity {
-  const factory OrderItemEntity({
-    required String productId,
-    required String name,
-    required double price,
-    required int qty,
-    String? variant,
-  }) = _OrderItemEntity;
-}
-
-@freezed
-abstract class OrderEntity with _$OrderEntity {
-  const factory OrderEntity({
-    required String orderId,
-    required List<OrderItemEntity> items,
-    required double totalPrice,
-    required String status, // Pending / Accepted / Shipped / Delivered
-    required Map<String, dynamic> shippingAddress,
-    required DateTime createdAt,
-    required DateTime updatedAt,
-  }) = _OrderEntity;
+  OrderEntity({
+    required this.id,
+    required this.items,
+    required this.totalPrice,
+    required this.status,
+    this.shippingAddress,
+    required this.createdAt,
+    this.updatedAt,
+  });
 }

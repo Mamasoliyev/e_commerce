@@ -1,58 +1,92 @@
 import 'package:e_commerce/features/auth/presentation/pages/onboarding_page.dart';
+import 'package:e_commerce/features/auth/presentation/pages/phone_number_page.dart';
 import 'package:e_commerce/features/auth/presentation/pages/sign_in_page.dart';
-import 'package:e_commerce/features/home/presentations/pages/card_page.dart';
-import 'package:e_commerce/features/home/presentations/pages/favorite_page.dart';
+import 'package:e_commerce/features/home/domain/entities/product.dart';
+import 'package:e_commerce/features/home/presentations/pages/product_details.dart';
 import 'package:e_commerce/features/home/presentations/pages/profile_page.dart';
-import 'package:e_commerce/features/home/presentations/pages/search_page.dart';
-import 'package:e_commerce/features/home/presentations/pages/splash_page.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/auth/presentation/pages/phone_sms_code_page.dart';
+import '../../features/auth/presentation/pages/sign_up_page.dart';
+import '../../features/auth/presentation/pages/splash_page.dart';
+import '../../features/home/presentations/pages/cart_page.dart';
+import '../../features/home/presentations/pages/favorite_page.dart';
 import '../../features/home/presentations/pages/home_page.dart';
+import '../../features/home/presentations/pages/navigation_page.dart';
+import '../../features/home/presentations/pages/search_page.dart';
+import '../../features/profile/presentation/pages/profile_page.dart';
 
 final GoRouter router = GoRouter(
   initialLocation: "/splash",
   routes: [
+    // Splash
+    GoRoute(path: "/splash", builder: (context, state) => const SplashPage()),
+
+    // Onboarding
     GoRoute(
-      path: "/",
-      builder: (BuildContext context, GoRouterState state) => const HomePage(),
+      path: "/onboarding",
+      builder: (context, state) => const OnboardingPage(),
     ),
+
+    // Sign In (Phone Number Input)
+    GoRoute(path: "/sign-in", builder: (context, state) => const SignInPage()),
+    GoRoute(path: "/sign-up", builder: (context, state) => const SignUpPage()),
+    GoRoute(path: "/phone", builder: (context, state) => PhoneNumberPage()),
+
+    // SMS Code Page (verificationId bilan)
     GoRoute(
-      path: "/card/:id",
-      builder: (BuildContext context, GoRouterState state) {
-        // final id = state.pathParameters["id"]!;
-        return CardPage();
+      path: "/sms-code",
+      builder: (context, state) {
+        final verificationId = state.extra as String?;
+        if (verificationId == null) {
+          return const Scaffold(
+            body: Center(child: Text("❌ Verification ID not found")),
+          );
+        }
+        return PhoneSmsCodePage(key: ValueKey(verificationId));
+      },
+    ),
+
+    GoRoute(path: "/home", builder: (context, state) => const HomePage()),
+    GoRoute(path: "/", builder: (context, state) => const NavigationPage()),
+    GoRoute(path: "/search", builder: (context, state) => const SearchPage()),
+    GoRoute(
+      path: "/favorite",
+      builder: (context, state) => const FavoritePage(),
+    ),
+
+    GoRoute(
+      path: "/profile2",
+      builder: (context, state) {
+        final uid = FirebaseAuth.instance.currentUser?.uid ?? "";
+        return ProfilePage2(uid: uid);
       },
     ),
     GoRoute(
-      path: "/search",
-      builder: (BuildContext context, GoRouterState state) => const SearchPage(),
+      path: "/product-detail",
+      builder: (context, state) {
+        final product = state.extra as Product?;
+        if (product == null) {
+          return const Scaffold(
+            body: Center(child: Text("❌ Product not found")),
+          );
+        }
+        return ProductDetails(product: product);
+      },
     ),
-    GoRoute(
-      path: "/favorite",
-      builder: (BuildContext context, GoRouterState state) => const FavoritePage(),
-    ),
-    GoRoute(
-      path: "/profile",
-      builder: (BuildContext context, GoRouterState state) => const ProfilePage(),
-    ),
-    GoRoute(
-      path: "/sign-in",
-      builder: (BuildContext context, GoRouterState state) => const SignInPage(),
-    ),
-    GoRoute(
-      path: "/onboarding",
-      builder: (BuildContext context, GoRouterState state) => const OnboardingPage(),
-    ),
-    GoRoute(
-      path: "/splash",
-      builder: (BuildContext context, GoRouterState state) => const SplashPage(),
-    ),
+    GoRoute(path: "/card",
+    builder: (context, state) {
+      final product = state.extra as Product?;
+      if (product == null) {
+        return const CartPage();
+      }
+      return CartPage(initialProduct: product, initialQuantity : 1);
+    },
+    )
   ],
-  
-  errorBuilder: (context, state) => Scaffold(
-    body: Center(
-      child: Text("Page not found: ${state.uri}"),
-    ),
-  ),
+
+  errorBuilder: (context, state) =>
+      Scaffold(body: Center(child: Text("❌ Page not found: ${state.uri}"))),
 );

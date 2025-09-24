@@ -1,11 +1,7 @@
-# Minimal Makefile for Flutter automation
+# Minimal Makefile for Flutter automation (Windows friendly)
 
-FLUTTER := flutter
-PUB := $(FLUTTER) pub
-RUNNER := $(PUB) run build_runner
-LOCALE := dart run easy_localization:generate -f keys -o locale_keys.g.dart --source-dir assets/translations
-SPLASH := $(PUB) run flutter_native_splash:create
-SPLASH_REMOVE := $(PUB) run flutter_native_splash:remove
+FLUTTER = flutter
+PUB = $(FLUTTER) pub
 
 .PHONY: all get clean gen locale splash splash-remove setup help
 
@@ -18,25 +14,27 @@ get:
 clean:
 	@echo "🧹 Cleaning..."
 	$(FLUTTER) clean
-	rm -rf build/
+	@if exist build rmdir /s /q build
 
 gen:
 	@echo "⚙️  Generating code..."
-	$(RUNNER) build --delete-conflicting-outputs
+	flutter pub run build_runner build --delete-conflicting-outputs
 
 locale:
 	@echo "🌍 Generating localization keys..."
-	$(LOCALE)
+	dart run easy_localization:generate -f keys -o locale_keys.g.dart --source-dir assets/translations
 
 splash:
 	@echo "🖼  Generating native splash screen..."
-	$(SPLASH)
+	flutter pub run flutter_native_splash:create
 
 splash-remove:
 	@echo "❌ Removing native splash screen..."
-	$(SPLASH_REMOVE)
+	flutter pub run flutter_native_splash:remove
 
 setup: clean get gen locale splash
+
+refresh: clean get
 
 help:
 	@echo ""
