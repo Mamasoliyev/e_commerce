@@ -19,6 +19,7 @@ import '../../../profile/presentation/blocs/profile_state.dart';
 
 class ProfilePage2 extends StatefulWidget {
   final String uid;
+
   const ProfilePage2({super.key, required this.uid});
 
   @override
@@ -32,7 +33,7 @@ class _ProfilePage2State extends State<ProfilePage2> {
   final _picker = ImagePicker();
   File? _pickedImage;
 
-  UserEntity? _currentUser; // oxirgi yuklangan userni saqlaymiz
+  UserEntity? _currentUser;
 
   @override
   void initState() {
@@ -56,17 +57,17 @@ class _ProfilePage2State extends State<ProfilePage2> {
       );
       if (xfile == null) return;
       final file = File(xfile.path);
+      if (!mounted) return;
       setState(() {
         _pickedImage = file;
       });
-      // BLoC ga yuboramiz — upload jarayoni boshlanadi
-      mounted ? context.read<ProfileBloc>().add(
+      context.read<ProfileBloc>().add(
         UploadProfileImageEvent(widget.uid, file),
-      ) : null;
+      );
     } catch (e) {
-      // xatolikni foydalanuvchiga ko'rsatamiz
+      if (!mounted) return;
       ScaffoldMessenger.of(
-        mounted ? context : context,
+        context,
       ).showSnackBar(SnackBar(content: Text('Image pick failed: $e')));
     }
   }
@@ -78,26 +79,29 @@ class _ProfilePage2State extends State<ProfilePage2> {
     return Scaffold(
       body: BlocConsumer<ProfileBloc, ProfileState>(
         listener: (context, state) {
-          // ProfileLoaded => kontrollerlarni faqat kerak bo'lsa to'ldiramiz
           if (state is ProfileLoaded) {
             final user = state.user;
             _currentUser = user;
-            if (_nameCtrl.text != user.name) _nameCtrl.text = user.name;
-            if (_emailCtrl.text != user.email) _emailCtrl.text = user.email;
-            if (_phoneCtrl.text != user.phone) _phoneCtrl.text = user.phone;
-              _phoneCtrl.text = user.phone;
+            if (_nameCtrl.text != (user.name ?? ''))
+              _nameCtrl.text = user.name ?? '';
+            if (_emailCtrl.text != (user.email ?? ''))
+              _emailCtrl.text = user.email ?? '';
+            final phoneVal = user.phone ?? '';
+            if (_phoneCtrl.text != phoneVal) _phoneCtrl.text = phoneVal;
           }
-
           if (state is ProfileFailure) {
-            ScaffoldMessenger.of(
-              context,
-            ).showSnackBar(SnackBar(content: Text(state.error)));
+            if (mounted) {
+              ScaffoldMessenger.of(
+                context,
+              ).showSnackBar(SnackBar(content: Text(state.error)));
+            }
           }
           if (state is ProfileSuccess) {
-            ScaffoldMessenger.of(
-              context,
-            ).showSnackBar(SnackBar(content: Text(state.message)));
-            // agar rasm yangilandi desak, local previewni o'chiramiz, shunda network image ko'rinadi
+            if (mounted) {
+              ScaffoldMessenger.of(
+                context,
+              ).showSnackBar(SnackBar(content: Text(state.message)));
+            }
             if (state.message.toLowerCase().contains('image')) {
               setState(() {
                 _pickedImage = null;
@@ -109,17 +113,12 @@ class _ProfilePage2State extends State<ProfilePage2> {
           }
         },
         builder: (context, state) {
-          // Agar ilk yuklash bo'lsa loading ko'rsat
           if (state is ProfileLoading) {
             return const Center(child: CircularProgressIndicator());
           }
-
-          // Hech qachon user yo'q bo'lsa xabar
           if (_currentUser == null) {
-            return Center(child: Text(LocaleKeys.no_profile_data.tr(),),);
+            return Center(child: Text(LocaleKeys.no_profile_data.tr()));
           }
-
-          // Har doim oxirgi user UI sini ko'rsatamiz; upload bo'lsa ustiga spinner qo'yamiz
           return Stack(
             children: [
               _buildProfileUI(context, theme, _currentUser!),
@@ -142,6 +141,13 @@ class _ProfilePage2State extends State<ProfilePage2> {
     ThemeData theme,
     UserEntity user,
   ) {
+    final avatarImage = _pickedImage != null
+        ? FileImage(_pickedImage!)
+        : (user.photoUrl != null && (user.photoUrl ?? '').isNotEmpty
+              ? NetworkImage(user.photoUrl!)
+              : const NetworkImage(
+                  'https://www.phonemart.ng/wp-content/uploads/2024/06/ck4.jpeg',
+                ));
     return SafeArea(
       child: LayoutBuilder(
         builder: (context, constraints) {
@@ -193,13 +199,12 @@ class _ProfilePage2State extends State<ProfilePage2> {
                                     radius: 80.r,
                                     backgroundImage: _pickedImage != null
                                         ? FileImage(_pickedImage!)
-                                        : (user.photoUrl != null
-                                                  ? NetworkImage(
-                                                      user.photoUrl,
-                                                    )
-                                                  :  NetworkImage(
-                                                      'https://www.phonemart.ng/wp-content/uploads/2024/06/ck4.jpeg',
-                                                    ))
+                                        : (user.photoUrl != null &&
+                                        user.photoUrl!.isNotEmpty
+                                        ? NetworkImage(user.photoUrl!)
+                                        : const NetworkImage(
+                                      'https://www.phonemart.ng/wp-content/uploads/2024/06/ck4.jpeg',
+                                    ))
                                               as ImageProvider,
                                   ),
                                   SizedBox(height: 55.h),
@@ -211,7 +216,7 @@ class _ProfilePage2State extends State<ProfilePage2> {
                                         padding: EdgeInsets.only(
                                           right: 100.w,
                                           bottom: 0.h,
-                                        ), // Positioned(right:6, bottom:0) ni o‘rnida
+                                        ),
                                         child: CircleAvatar(
                                           radius: 20.r,
                                           backgroundColor: theme.primaryColor,
@@ -227,7 +232,7 @@ class _ProfilePage2State extends State<ProfilePage2> {
                               ),
                               SizedBox(height: 22.h),
                               Text(
-                                user.name,
+                                user.name ?? '',
                                 style: theme.textTheme.titleLarge?.copyWith(
                                   fontSize: 22.sp,
                                   fontWeight: FontWeight.bold,
@@ -244,7 +249,7 @@ class _ProfilePage2State extends State<ProfilePage2> {
                                   borderRadius: BorderRadius.circular(7.r),
                                 ),
                                 child: Text(
-                                  user.email,
+                                  user.email ?? '',
                                   style: TextStyle(
                                     fontSize: 20.sp,
                                     color: AppColors.textPrimary,
@@ -253,7 +258,7 @@ class _ProfilePage2State extends State<ProfilePage2> {
                               ),
                               SizedBox(height: 22.h),
                               Text(
-                                user.phone,
+                                user.phone ?? '',
                                 style: theme.textTheme.titleLarge?.copyWith(
                                   fontSize: 22.sp,
                                   fontWeight: FontWeight.bold,
@@ -462,7 +467,7 @@ class _ProfilePage2State extends State<ProfilePage2> {
                             ),
                           ),
                           SizedBox(height: 20.h),
-                          Spacer(),
+                          const Spacer(),
                           Container(
                             margin: EdgeInsets.symmetric(horizontal: 16.w),
                             decoration: BoxDecoration(
@@ -589,7 +594,6 @@ class _ProfilePage2State extends State<ProfilePage2> {
                     ),
                   ),
                 ),
-
                 SizedBox(height: 12.h),
                 TextField(
                   controller: _phoneCtrl,
@@ -600,7 +604,6 @@ class _ProfilePage2State extends State<ProfilePage2> {
                     ),
                   ),
                 ),
-
                 SizedBox(height: 16.h),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.end,
