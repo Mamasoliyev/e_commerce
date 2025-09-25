@@ -34,5 +34,10 @@
   "no": "Yo‘q",
   "name": "Ism",
   "email": "Email",
-  "phone": "Telefon"
+  "phone": "Telefon",
+
+  "color": "Rang",
+  "add_to_cart": "Savatga qo‘shish",
+  "product_description": "Chuqur bas va tiniq ovoz bilan zamonaviy dizayndagi hayratlanarli tovushni his eting. 40 soatgacha batareya quvvati, silliq Bluetooth ulanishi va kun bo‘yi qulaylikdan bahramand bo‘ling. Batafsil o‘qish"
+
 }

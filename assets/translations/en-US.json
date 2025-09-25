@@ -34,6 +34,10 @@
   "no": "No",
   "name": "Name",
   "email": "Email",
-  "phone": "Phone"
+  "phone": "Phone",
+
+  "color": "Color",
+  "add_to_cart": "Add to Cart",
+  "product_description": "Experience immersive sound with deep bass and crisp clarity in a sleek, modern design. Enjoy up to 40 hours of battery life, smooth Bluetooth connection, and all-day comfort. Read more"
 
 }
