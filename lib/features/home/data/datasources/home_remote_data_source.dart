@@ -31,4 +31,21 @@ class HomeRemoteDataSource {
         .map((doc) => BannerModel.fromJson(doc.data(), doc.id))
         .toList();
   }
+  
+  Future<List<String>> getWishlist(String uid) async {
+    final userDoc = await firestore.collection('users').doc(uid).get();
+    return List<String>.from(userDoc['wishlist'] ?? []);
+  }
+
+  Future<void> addToWishlist(String uid, String productId) async {
+    await firestore.collection('users').doc(uid).update({
+      'wishlist': FieldValue.arrayUnion([productId]),
+    });
+  }
+
+  Future<void> removeFromWishlist(String uid, String productId) async {
+    await firestore.collection('users').doc(uid).update({
+      'wishlist': FieldValue.arrayRemove([productId]),
+    });
+  }
 }

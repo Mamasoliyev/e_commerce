@@ -1,6 +1,12 @@
 import 'package:e_commerce/core/style/app_color.dart';
 import 'package:e_commerce/features/home/domain/entities/product.dart';
+import 'package:e_commerce/features/home/presentations/bloc/wishlist_bloc/wishlist_bloc.dart';
+import 'package:e_commerce/features/home/presentations/bloc/wishlist_bloc/wishlist_event.dart';
+import 'package:e_commerce/features/home/presentations/bloc/wishlist_bloc/wishlist_state.dart';
+import 'package:e_commerce/injection_container.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 
@@ -29,9 +35,28 @@ class _ProductDetailsState extends State<ProductDetails> {
           onPressed: () => Navigator.pop(context),
         ),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.favorite_border, color: Colors.black),
-            onPressed: () {},
+          BlocBuilder<WishlistBloc, WishlistState>(
+            builder: (context, state) {
+              final productId =
+                  widget.product.id; // ✅ widget.product dan olamiz
+              final isLiked = state.wishlistIds.contains(productId);
+
+              return IconButton(
+                icon: Icon(
+                  isLiked ? Icons.favorite : Icons.favorite_border,
+                  color: isLiked ? Colors.red : Colors.black,
+                ),
+                onPressed: () {
+                  // ⚠️ uid ni bu yerda olishing kerak
+                  final uid = sl<FirebaseAuth>().currentUser!.uid;
+                  // yoki: FirebaseAuth.instance.currentUser!.uid
+
+                  context.read<WishlistBloc>().add(
+                    ToggleWishlistEvent(uid, productId, isLiked),
+                  );
+                },
+              );
+            },
           ),
           IconButton(
             icon: const Icon(Icons.share, color: Colors.black),

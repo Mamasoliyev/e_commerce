@@ -1,14 +1,19 @@
 import 'dart:async';
-
 import 'package:carousel_slider/carousel_slider.dart';
+import 'package:e_commerce/features/home/presentations/bloc/wishlist_bloc/wishlist_bloc.dart';
+import 'package:e_commerce/features/home/presentations/bloc/wishlist_bloc/wishlist_event.dart';
+import 'package:e_commerce/features/home/presentations/bloc/wishlist_bloc/wishlist_state.dart';
+import 'package:e_commerce/injection_container.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import '../../domain/entities/product.dart';
-import '../bloc/home_bloc.dart';
-import '../bloc/home_event.dart';
-import '../bloc/home_state.dart';
+import '../bloc/home_bloc/home_bloc.dart';
+import '../bloc/home_bloc/home_event.dart';
+import '../bloc/home_bloc/home_state.dart';
+import 'search_page.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -21,7 +26,6 @@ class _HomePageState extends State<HomePage> {
   @override
   void initState() {
     super.initState();
-
     context.read<HomeBloc>().add(LoadHomeData());
   }
 
@@ -42,6 +46,47 @@ class _HomePageState extends State<HomePage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    // 🔍 Search bar
+                    Padding(
+                      padding: EdgeInsets.all(16.w),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: GestureDetector(
+                              onTap: () {
+                                showSearch(
+                                  context: context,
+                                  delegate: SearchPage(state.products),
+                                );
+                              },
+                              child: Container(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: 12.w,
+                                  vertical: 10.h,
+                                ),
+                                decoration: BoxDecoration(
+                                  border: Border.all(color: Colors.grey),
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: const Row(
+                                  children: [
+                                    Icon(Icons.search, color: Colors.grey),
+                                    SizedBox(width: 8),
+                                    Text("Search products..."),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                          SizedBox(width: 10.w),
+                          IconButton.outlined(
+                            onPressed: () {},
+                            icon: Icon(Icons.filter_list),
+                          ),
+                        ],
+                      ),
+                    ),
+
                     if (state.banners.isNotEmpty)
                       CarouselSlider(
                         options: CarouselOptions(
@@ -74,7 +119,7 @@ class _HomePageState extends State<HomePage> {
                       ),
                     ),
                     SizedBox(height: 10.h),
-                    SizedBox(height: 10.h),
+
                     SizedBox(
                       height: 120.h,
                       child: ListView.builder(
@@ -110,6 +155,7 @@ class _HomePageState extends State<HomePage> {
                         },
                       ),
                     ),
+
                     SizedBox(height: 20.h),
 
                     Padding(
@@ -126,12 +172,13 @@ class _HomePageState extends State<HomePage> {
                     GridView.builder(
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
-                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: 2,
-                        mainAxisSpacing: 10,
-                        crossAxisSpacing: 10,
-                        childAspectRatio: 0.69,
-                      ),
+                      gridDelegate:
+                          const SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: 2,
+                            mainAxisSpacing: 10,
+                            crossAxisSpacing: 10,
+                            childAspectRatio: 0.69,
+                          ),
                       itemCount: state.products.length,
                       itemBuilder: (context, index) {
                         return InkWell(
@@ -208,23 +255,59 @@ class _ProductCardState extends State<ProductCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Card(
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: SizedBox(
-              height: 180,
-              child: PageView.builder(
-                controller: _pageController,
-                itemCount: product.images.length,
-                itemBuilder: (context, index) {
-                  return Image.network(
-                    product.images[index],
-                    fit: BoxFit.cover,
-                  );
-                },
+          Stack(
+            children: [
+              // 📸 Product image carousel
+              Card(
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: SizedBox(
+                  height: 180,
+                  child: PageView.builder(
+                    controller: _pageController,
+                    itemCount: product.images.length,
+                    itemBuilder: (context, index) {
+                      return Image.network(
+                        product.images[index],
+                        fit: BoxFit.cover,
+                      );
+                    },
+                  ),
+                ),
               ),
-            ),
+
+              // ❤️ Wishlist button
+              Positioned(
+                right: 8,
+                top: 8,
+                child: BlocBuilder<WishlistBloc, WishlistState>(
+                  builder: (context, state) {
+                    final isLiked = state.wishlistIds.contains(product.id);
+
+                    return GestureDetector(
+                      onTap: () {
+                        context.read<WishlistBloc>().add(
+                          ToggleWishlistEvent(
+                            sl<FirebaseAuth>().currentUser!.uid, // 🔑 bu joyda FirebaseAuth.instance.currentUser!.uid qo‘y
+                            product.id,
+                            isLiked,
+                          ),
+                        );
+                      },
+                      child: CircleAvatar(
+                        backgroundColor: Colors.white,
+                        child: Icon(
+                          isLiked ? Icons.favorite : Icons.favorite_border,
+                          color: isLiked ? Colors.red : Colors.grey,
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+
+            ],
           ),
           const SizedBox(height: 6),
           Text(

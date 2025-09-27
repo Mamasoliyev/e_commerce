@@ -17,4 +17,15 @@ class HomeRepositoryImpl implements HomeRepository {
 
   @override
   Future<List<BannerEntity>> getBanners() => remote.getBanners();
+
+   @override
+  Future<List<String>> getWishlist(String uid) => remote.getWishlist(uid);
+
+  @override
+  Future<void> addToWishlist(String uid, String productId) =>
+      remote.addToWishlist(uid, productId);
+
+  @override
+  Future<void> removeFromWishlist(String uid, String productId) =>
+      remote.removeFromWishlist(uid, productId);
 }

@@ -1,9 +1,9 @@
 import 'package:e_commerce/core/style/app_color.dart';
-import 'package:e_commerce/features/home/presentations/bloc/cart_block.dart';
+import 'package:e_commerce/features/home/presentations/bloc/cart_bloc/cart_block.dart';
+import 'package:e_commerce/features/home/presentations/bloc/cart_bloc/cart_event.dart';
+import 'package:e_commerce/features/home/presentations/bloc/cart_bloc/cart_state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../bloc/cart_event.dart';
-import '../bloc/cart_state.dart';
 
 class CartPage extends StatelessWidget {
   const CartPage({super.key});

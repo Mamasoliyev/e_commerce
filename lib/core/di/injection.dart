@@ -1,4 +1,4 @@
-import 'package:e_commerce/features/home/presentations/bloc/cart_block.dart';
+import 'package:e_commerce/features/home/presentations/bloc/cart_bloc/cart_block.dart';
 import 'package:get_it/get_it.dart';
 
 import '../bloc/theme_bloc/app_theme_cubit.dart';

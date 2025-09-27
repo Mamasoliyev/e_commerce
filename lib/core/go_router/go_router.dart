@@ -3,7 +3,7 @@ import 'package:e_commerce/features/auth/presentation/pages/phone_number_page.da
 import 'package:e_commerce/features/auth/presentation/pages/sign_in_page.dart';
 import 'package:e_commerce/features/home/domain/entities/product.dart';
 import 'package:e_commerce/features/home/presentations/pages/product_details.dart';
-import 'package:e_commerce/features/home/presentations/pages/profile_page.dart';
+import 'package:e_commerce/features/profile/presentation/pages/profile_page.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -15,7 +15,6 @@ import '../../features/home/presentations/pages/cart_page.dart';
 import '../../features/home/presentations/pages/favorite_page.dart';
 import '../../features/home/presentations/pages/home_page.dart';
 import '../../features/home/presentations/pages/navigation_page.dart';
-import '../../features/home/presentations/pages/search_page.dart';
 
 final GoRouter router = GoRouter(
   initialLocation: "/splash",
@@ -50,7 +49,7 @@ final GoRouter router = GoRouter(
 
     GoRoute(path: "/home", builder: (context, state) => const HomePage()),
     GoRoute(path: "/", builder: (context, state) => const NavigationPage()),
-    GoRoute(path: "/search", builder: (context, state) => const SearchPage()),
+
     GoRoute(
       path: "/favorite",
       builder: (context, state) => const FavoritePage(),
@@ -60,7 +59,7 @@ final GoRouter router = GoRouter(
       path: "/profile2",
       builder: (context, state) {
         final uid = FirebaseAuth.instance.currentUser?.uid ?? "";
-        return ProfilePage2(uid: uid);
+        return ProfilePage(uid: uid);
       },
     ),
     GoRoute(
@@ -75,9 +74,10 @@ final GoRouter router = GoRouter(
         return ProductDetails(product: product);
       },
     ),
-    GoRoute(path: "/card",
-    builder: (context, state) => CartPage()
-    )
+    GoRoute(
+      path: "/card",
+      builder: (context, state) => CartPage(),
+    ),
   ],
 
   errorBuilder: (context, state) =>

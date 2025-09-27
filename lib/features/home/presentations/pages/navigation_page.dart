@@ -1,8 +1,7 @@
 import 'package:e_commerce/features/home/presentations/pages/cart_page.dart';
 import 'package:e_commerce/features/home/presentations/pages/favorite_page.dart';
 import 'package:e_commerce/features/home/presentations/pages/home_page.dart';
-import 'package:e_commerce/features/home/presentations/pages/profile_page.dart';
-import 'package:e_commerce/features/home/presentations/pages/search_page.dart';
+import 'package:e_commerce/features/profile/presentation/pages/profile_page.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:animated_bottom_navigation_bar/animated_bottom_navigation_bar.dart';
@@ -20,9 +19,9 @@ class _NavigationPageState extends State<NavigationPage> {
   final List<Widget> _pages = [
     const HomePage(),
     CartPage(),
-    SearchPage(),
     FavoritePage(),
-    ProfilePage2(uid: FirebaseAuth.instance.currentUser?.uid ?? ""),
+    FavoritePage(),
+    ProfilePage(uid: FirebaseAuth.instance.currentUser?.uid ?? ""),
   ];
 
   final List<String> _titles = ["Home", "Cart", "Search", "Favorite", "Profile"];

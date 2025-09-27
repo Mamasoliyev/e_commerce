@@ -1,9 +1,14 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:e_commerce/core/bloc/theme_bloc/app_theme_cubit.dart';
 import 'package:e_commerce/features/auth/domain/usecases/sign_out_usecase.dart';
 import 'package:e_commerce/features/home/data/datasources/home_remote_data_source.dart';
 import 'package:e_commerce/features/home/data/repositories/home_repository_impl.dart';
 import 'package:e_commerce/features/home/domain/usecases/get_home_data.dart';
-import 'package:e_commerce/features/home/presentations/bloc/home_bloc.dart';
+import 'package:e_commerce/features/home/domain/usecases/wishlist_usecases/get_wishlist.dart';
+import 'package:e_commerce/features/home/domain/usecases/wishlist_usecases/toggle_wishlist.dart';
+import 'package:e_commerce/features/home/presentations/bloc/cart_bloc/cart_block.dart';
+import 'package:e_commerce/features/home/presentations/bloc/home_bloc/home_bloc.dart';
+import 'package:e_commerce/features/home/presentations/bloc/wishlist_bloc/wishlist_bloc.dart';
 import 'package:e_commerce/features/profile/data/datasources/remote/profile_remote_data_source.dart';
 import 'package:e_commerce/features/profile/data/datasources/remote/profile_remote_data_source_impl.dart';
 import 'package:e_commerce/features/profile/data/repo/profile_repo_impl.dart';
@@ -16,6 +21,8 @@ import 'package:e_commerce/features/profile/presentation/blocs/profile_bloc.dart
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:get_it/get_it.dart';
+
+// Auth
 import 'features/auth/data/datasources/firebase_auth_datasource.dart';
 import 'features/auth/data/repositories/auth_repository_impl.dart';
 import 'features/auth/domain/repositories/auth_repository.dart';
@@ -27,17 +34,29 @@ import 'features/auth/domain/usecases/sign_in_with_phone_usecase.dart';
 import 'features/auth/domain/usecases/sign_up_with_email_usecase.dart';
 import 'features/auth/domain/usecases/verify_sms_code_usecase.dart';
 import 'features/auth/presentation/bloc/auth_bloc.dart';
+
+// Home
 import 'features/home/domain/repositories/home_repository.dart';
+
+// Wishlist
 
 final sl = GetIt.instance;
 
 Future<void> init() async {
+
+
+  // Theme
+  sl.registerLazySingleton<ThemeCubit>(() => ThemeCubit());
+
+  // Cart BLoc
+
+  sl.registerLazySingleton<CartBloc>(() => CartBloc());
   // Firebase
   sl.registerLazySingleton<FirebaseAuth>(() => FirebaseAuth.instance);
   sl.registerLazySingleton<FirebaseFirestore>(() => FirebaseFirestore.instance);
   sl.registerLazySingleton<FirebaseStorage>(() => FirebaseStorage.instance);
 
-  // Datasource
+  // ========== AUTH ==========
   sl.registerLazySingleton<FirebaseAuthDatasource>(
     () => FirebaseAuthDatasource(
       auth: sl<FirebaseAuth>(),
@@ -45,12 +64,11 @@ Future<void> init() async {
     ),
   );
 
-  // Repository
   sl.registerLazySingleton<AuthRepository>(
     () => AuthRepositoryImpl(sl<FirebaseAuthDatasource>()),
   );
 
-  // Usecases
+  // Auth Usecases
   sl.registerLazySingleton(() => SignInWithEmail(sl<AuthRepository>()));
   sl.registerLazySingleton(() => SignUpWithEmail(sl<AuthRepository>()));
   sl.registerLazySingleton(() => SignInWithGoogle(sl<AuthRepository>()));
@@ -60,7 +78,7 @@ Future<void> init() async {
   sl.registerLazySingleton(() => VerifySmsCode(sl<AuthRepository>()));
   sl.registerLazySingleton(() => SignOut(sl<AuthRepository>()));
 
-  // Bloc
+  // Auth Bloc
   sl.registerFactory(
     () => AuthBloc(
       signInWithEmail: sl(),
@@ -74,23 +92,20 @@ Future<void> init() async {
     ),
   );
 
-  // Home DataSource
+  // ========== HOME ==========
   sl.registerLazySingleton<HomeRemoteDataSource>(
     () => HomeRemoteDataSource(sl<FirebaseFirestore>()),
   );
 
-  // Home Repository
   sl.registerLazySingleton<HomeRepository>(
     () => HomeRepositoryImpl(sl<HomeRemoteDataSource>()),
   );
 
-  // Usecase
   sl.registerLazySingleton(() => GetHomeData(sl<HomeRepository>()));
 
-  // Bloc
   sl.registerFactory(() => HomeBloc(sl<GetHomeData>()));
 
-  // Profile DataSource
+  // ========== PROFILE ==========
   sl.registerLazySingleton<ProfileRemoteDataSource>(
     () => ProfileRemoteDataSourceImpl(
       sl<FirebaseFirestore>(),
@@ -99,24 +114,36 @@ Future<void> init() async {
     ),
   );
 
-  // Profile Repository
   sl.registerLazySingleton<ProfileRepository>(
     () => ProfileRepositoryImpl(sl<ProfileRemoteDataSource>()),
   );
 
-  // Usecase
   sl.registerLazySingleton(() => GetUser(sl<ProfileRepository>()));
   sl.registerLazySingleton(() => UpdateUserFields(sl<ProfileRepository>()));
   sl.registerLazySingleton(() => UploadProfileImage(sl<ProfileRepository>()));
   sl.registerLazySingleton(() => Logout(sl<ProfileRepository>()));
 
-  // Bloc
   sl.registerFactory(
     () => ProfileBloc(
-      getUser: sl(),
-      logout: sl(),
-      updateUserFields: sl(),
-      uploadProfileImage: sl(),
+      getUser: sl<GetUser>(),
+      logout: sl<Logout>(),
+      updateUserFields: sl<UpdateUserFields>(),
+      uploadProfileImage: sl<UploadProfileImage>(),
+    ),
+  );
+
+  // ========== WISHLIST ==========
+ 
+
+  // Usecases
+  sl.registerLazySingleton(() => GetWishlist(sl<HomeRepository>()));
+  sl.registerLazySingleton(() => ToggleWishlist(sl<HomeRepository>()));
+
+  // Bloc
+  sl.registerFactory(
+    () => WishlistBloc(
+      sl<GetWishlist>(),
+      sl<ToggleWishlist>(),
     ),
   );
 }
