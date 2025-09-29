@@ -41,6 +41,15 @@ import '../../features/home/domain/repositories/home_repository.dart';
 
 // Wishlist
 
+
+// Review (new)
+import '../../features/home/data/datasources/review_remote_data_source.dart';
+import '../../features/home/data/repositories/review_repository_impl.dart';
+import '../../features/home/domain/repositories/review_repository.dart';
+import '../../features/home/domain/usecases/review_usecases/add_review.dart';
+import '../../features/home/domain/usecases/review_usecases/get_reviews.dart';
+import '../../features/home/presentations/bloc/review_bloc/review_bloc.dart';
+
 final sl = GetIt.instance;
 
 Future<void> init() async {
@@ -129,7 +138,6 @@ Future<void> init() async {
   );
 
   // ========== WISHLIST ==========
-
   // Usecases
   sl.registerLazySingleton(() => GetWishlist(sl<HomeRepository>()));
   sl.registerLazySingleton(() => ToggleWishlist(sl<HomeRepository>()));
@@ -142,9 +150,7 @@ Future<void> init() async {
     ),
   );
 
-  //
-  // ========== Cart ==========
-
+  // ========== CART ==========
   // Usecases
   sl.registerLazySingleton(() => GetCart(sl<HomeRepository>()));
   sl.registerLazySingleton(() => AddToCart(sl<HomeRepository>()));
@@ -160,6 +166,29 @@ Future<void> init() async {
       updateCartQty: sl<UpdateCartQty>(),
       removeFromCart: sl<RemoveFromCart>(),
       clearCart: sl<ClearCart>(),
+    ),
+  );
+
+  // ========== REVIEW ==========
+  // DataSource
+  sl.registerLazySingleton<ReviewRemoteDataSource>(
+    () => ReviewRemoteDataSourceImpl(sl<FirebaseFirestore>()),
+  );
+
+  // Repository
+  sl.registerLazySingleton<ReviewRepository>(
+    () => ReviewRepositoryImpl(sl<ReviewRemoteDataSource>()),
+  );
+
+  // Usecases
+  sl.registerLazySingleton(() => AddReview(sl<ReviewRepository>()));
+  sl.registerLazySingleton(() => GetReviews(sl<ReviewRepository>()));
+
+  // Bloc
+  sl.registerFactory(
+    () => ReviewBloc(
+      addReview: sl<AddReview>(),
+      getReviews: sl<GetReviews>(),
     ),
   );
 }
