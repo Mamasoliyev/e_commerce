@@ -20,21 +20,28 @@ class _NavigationPageState extends State<NavigationPage> {
     const HomePage(),
     CartPage(),
     FavoritePage(),
-    FavoritePage(),
     ProfilePage(uid: FirebaseAuth.instance.currentUser?.uid ?? ""),
   ];
 
-  final List<String> _titles = ["Home", "Cart", "Search", "Favorite", "Profile"];
+  // final List<String> _titles = ["Home", "Cart", "Favorite", "Profile"];
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text(_titles[_currentIndex]),
+      // appBar: AppBar(
+      //   title: Text(_titles[_currentIndex]),
+      // ),
+      body: IndexedStack(
+        index: _currentIndex,
+        children: [..._pages],
       ),
-      body: _pages[_currentIndex],
       bottomNavigationBar: AnimatedBottomNavigationBar(
-        icons: const [Icons.home, Icons.card_giftcard, Icons.search, Icons.favorite, Icons.person],
+        icons: const [
+          Icons.home,
+          Icons.card_giftcard,
+          Icons.favorite,
+          Icons.person,
+        ],
         activeIndex: _currentIndex,
         gapLocation: GapLocation.none,
         notchSmoothness: NotchSmoothness.defaultEdge,
@@ -45,7 +52,7 @@ class _NavigationPageState extends State<NavigationPage> {
         },
         activeColor: Colors.blue,
         inactiveColor: Colors.grey,
-        backgroundColor: Colors.white,
+        backgroundColor: Colors.black,
       ),
     );
   }

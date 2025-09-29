@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:e_commerce/features/home/data/models/cart_item_model.dart';
 import '../models/product_model.dart';
 import '../models/category_model.dart';
 import '../models/banner_model.dart';
@@ -32,6 +33,8 @@ class HomeRemoteDataSource {
         .toList();
   }
   
+
+  //Wishlist
   Future<List<String>> getWishlist(String uid) async {
     final userDoc = await firestore.collection('users').doc(uid).get();
     return List<String>.from(userDoc['wishlist'] ?? []);
@@ -47,5 +50,57 @@ class HomeRemoteDataSource {
     await firestore.collection('users').doc(uid).update({
       'wishlist': FieldValue.arrayRemove([productId]),
     });
+  }
+
+  //Cart
+   Future<List<CartItemModel>> getCart(String uid) async {
+    final query = await firestore
+        .collection('carts')
+        .doc(uid)
+        .collection('items')
+        .get();
+    return query.docs
+        .map((doc) => CartItemModel.fromJson(doc.data(), doc.id))
+        .toList();
+  }
+
+  Future<void> addToCart(String uid, CartItemModel item) async {
+    final ref = firestore
+        .collection('carts')
+        .doc(uid)
+        .collection('items')
+        .doc();
+    await ref.set(item.toJson());
+  }
+
+  Future<void> removeFromCart(String uid, String cartItemId) async {
+    await firestore
+        .collection('carts')
+        .doc(uid)
+        .collection('items')
+        .doc(cartItemId)
+        .delete();
+  }
+
+  Future<void> updateQuantity(String uid, String cartItemId, int qty) async {
+    await firestore
+        .collection('carts')
+        .doc(uid)
+        .collection('items')
+        .doc(cartItemId)
+        .update({'qty': qty});
+  }
+
+  Future<void> clearCart(String uid) async {
+    final batch = firestore.batch();
+    final items = await firestore
+        .collection('carts')
+        .doc(uid)
+        .collection('items')
+        .get();
+    for (var doc in items.docs) {
+      batch.delete(doc.reference);
+    }
+    await batch.commit();
   }
 }

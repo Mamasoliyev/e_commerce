@@ -1,15 +1,17 @@
-import 'package:e_commerce/features/home/domain/entities/cart_itom.dart';
+part of 'cart_bloc.dart';
 
-class CartState {
+abstract class CartState {}
+
+class CartInitial extends CartState {}
+
+class CartLoading extends CartState {}
+
+class CartLoaded extends CartState {
   final List<CartItem> items;
-  final double total;
+  CartLoaded(this.items);
+}
 
-  const CartState({this.items = const [], this.total = 0});
-
-  CartState copyWith({List<CartItem>? items, double? total}) {
-    return CartState(
-      items: items ?? this.items,
-      total: total ?? this.total,
-    );
-  }
+class CartError extends CartState {
+  final String message;
+  CartError(this.message);
 }

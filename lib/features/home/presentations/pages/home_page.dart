@@ -3,7 +3,7 @@ import 'package:carousel_slider/carousel_slider.dart';
 import 'package:e_commerce/features/home/presentations/bloc/wishlist_bloc/wishlist_bloc.dart';
 import 'package:e_commerce/features/home/presentations/bloc/wishlist_bloc/wishlist_event.dart';
 import 'package:e_commerce/features/home/presentations/bloc/wishlist_bloc/wishlist_state.dart';
-import 'package:e_commerce/injection_container.dart';
+import 'package:e_commerce/core/di/injection_container.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -23,11 +23,21 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
+ 
   @override
   void initState() {
     super.initState();
+
+    // Home ma’lumotlarni yuklash
     context.read<HomeBloc>().add(LoadHomeData());
+
+    // Wishlistni yuklash
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid != null) {
+      context.read<WishlistBloc>().add(LoadWishlist(uid));
+    }
   }
+
 
   @override
   Widget build(BuildContext context) {

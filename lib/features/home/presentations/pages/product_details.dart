@@ -1,9 +1,13 @@
+import 'dart:developer';
 import 'package:e_commerce/core/style/app_color.dart';
+import 'package:e_commerce/features/home/data/models/cart_item_model.dart';
+import 'package:e_commerce/features/home/domain/entities/cart_item.dart';
 import 'package:e_commerce/features/home/domain/entities/product.dart';
+import 'package:e_commerce/features/home/presentations/bloc/cart_bloc/cart_bloc.dart';
 import 'package:e_commerce/features/home/presentations/bloc/wishlist_bloc/wishlist_bloc.dart';
 import 'package:e_commerce/features/home/presentations/bloc/wishlist_bloc/wishlist_event.dart';
 import 'package:e_commerce/features/home/presentations/bloc/wishlist_bloc/wishlist_state.dart';
-import 'package:e_commerce/injection_container.dart';
+import 'package:e_commerce/core/di/injection_container.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -22,8 +26,14 @@ class ProductDetails extends StatefulWidget {
 class _ProductDetailsState extends State<ProductDetails> {
   int _currentPage = 0;
   final PageController _pageController = PageController();
-
   int _selectedColorIndex = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    final uid = sl<FirebaseAuth>().currentUser!.uid;
+    context.read<CartBloc>().add(LoadCart(uid));
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -37,8 +47,7 @@ class _ProductDetailsState extends State<ProductDetails> {
         actions: [
           BlocBuilder<WishlistBloc, WishlistState>(
             builder: (context, state) {
-              final productId =
-                  widget.product.id; // ✅ widget.product dan olamiz
+              final productId = widget.product.id;
               final isLiked = state.wishlistIds.contains(productId);
 
               return IconButton(
@@ -47,10 +56,7 @@ class _ProductDetailsState extends State<ProductDetails> {
                   color: isLiked ? Colors.red : Colors.black,
                 ),
                 onPressed: () {
-                  // ⚠️ uid ni bu yerda olishing kerak
                   final uid = sl<FirebaseAuth>().currentUser!.uid;
-                  // yoki: FirebaseAuth.instance.currentUser!.uid
-
                   context.read<WishlistBloc>().add(
                     ToggleWishlistEvent(uid, productId, isLiked),
                   );
@@ -69,6 +75,7 @@ class _ProductDetailsState extends State<ProductDetails> {
         child: SafeArea(
           child: Column(
             children: [
+              // 🔹 Product Image carousel
               SizedBox(
                 height: 250.h,
                 child: PageView.builder(
@@ -86,6 +93,7 @@ class _ProductDetailsState extends State<ProductDetails> {
                 ),
               ),
               SizedBox(height: 30.h),
+              // 🔹 Image indicator dots
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: List.generate(
@@ -111,20 +119,6 @@ class _ProductDetailsState extends State<ProductDetails> {
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 22.sp,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-              ),
-              SizedBox(
-                height: 8.h,
-              ),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  "\$${widget.product.price.toStringAsFixed(2)}",
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 20.sp,
                     color: AppColors.textPrimary,
                   ),
                 ),
@@ -193,8 +187,7 @@ class _ProductDetailsState extends State<ProductDetails> {
                 TextSpan(
                   children: [
                     TextSpan(
-                      text:
-                          "Experience immersive sound with deep bass and crisp clarity in a sleek, modern design. Enjoy up to 40 hours of battery life, smooth Bluetooth connection, and all-day comfort. ",
+                      text: widget.product.description,
                       style: TextStyle(
                         fontSize: 16.sp,
                         color: AppColors.productBlue,
@@ -212,33 +205,148 @@ class _ProductDetailsState extends State<ProductDetails> {
                 ),
               ),
               const Spacer(),
-              SizedBox(
-                width: double.infinity,
-                height: 50.h,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8.r),
-                    ),
-                  ),
-                  onPressed: () {
-                    context.push('/card', extra: widget.product);
-                  },
-                  child: Text(
-                    "Add to Cart",
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 16.sp,
-                      color: AppColors.textPrimary,
-                    ),
-                  ),
-                ),
-              ),
             ],
           ),
         ),
       ),
+      bottomNavigationBar: _buildBottomBar(context),
+    );
+  }
+
+  /// 🔹 Bottom bar (Cart handling)
+  Widget _buildBottomBar(BuildContext context) {
+    return BlocBuilder<CartBloc, CartState>(
+      builder: (context, state) {
+        if (state is CartLoaded) {
+          final cartItems = state.items;
+         final item = cartItems.firstWhere(
+            (e) => e.productId == widget.product.id,
+            orElse: () => CartItemModel.empty(),
+          );
+
+
+          final inCart = item.productId.isNotEmpty;
+
+          if (!inCart) {
+            // Agar cart’da yo‘q bo‘lsa
+            return Container(
+              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+              child: Row(
+                children: [
+                  Text(
+                    "\$${widget.product.price.toStringAsFixed(2)}",
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 20.sp,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                  const Spacer(),
+                  SizedBox(
+                    height: 50.h,
+                    child: ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.primary,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8.r),
+                        ),
+                      ),
+                      onPressed: () {
+                        final uid = sl<FirebaseAuth>().currentUser!.uid;
+                        context.read<CartBloc>().add(
+                          AddItem(
+                            uid,
+                            CartItem(
+                              id: '', // firestoreda auto id
+                              productId: widget.product.id,
+                              name: widget.product.name,
+                              imageUrl: widget.product.images[0],
+                              price: widget.product.price,
+                              qty: 1,
+                              addedAt: DateTime.now(),
+                            ),
+                          ),
+                        );
+                        log("Mahsulot qo'shildi");
+                      },
+                      child: Text(
+                        "Add to Cart",
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 16.sp,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          } else {
+            // Agar cart’da bo‘lsa → +/− va Go to Cart
+            return Container(
+              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+              child: Row(
+                children: [
+                  IconButton(
+                    onPressed: () {
+                      final uid = sl<FirebaseAuth>().currentUser!.uid;
+                      if (item.qty > 1) {
+                        context.read<CartBloc>().add(
+                          UpdateQty(uid, item.id, item.qty - 1),
+                        );
+                      } else {
+                        context.read<CartBloc>().add(
+                          RemoveItem(uid, item.id),
+                        );
+                      }
+                    },
+                    icon: const Icon(Icons.remove_circle_outline, size: 28),
+                  ),
+                  Text(
+                    "${item.qty}",
+                    style: TextStyle(
+                      fontSize: 18.sp,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  IconButton(
+                    onPressed: () {
+                      final uid = sl<FirebaseAuth>().currentUser!.uid;
+                      context.read<CartBloc>().add(
+                        UpdateQty(uid, item.id, item.qty + 1),
+                      );
+                    },
+                    icon: const Icon(Icons.add_circle_outline, size: 28),
+                  ),
+                  const Spacer(),
+                  SizedBox(
+                    height: 50.h,
+                    child: ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.primary,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8.r),
+                        ),
+                      ),
+                      onPressed: () => context.push('/cart'),
+                      child: Text(
+                        "Go to Cart",
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 16.sp,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          }
+        }
+        return const SizedBox.shrink();
+      },
     );
   }
 

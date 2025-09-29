@@ -3,10 +3,11 @@ import 'package:e_commerce/core/bloc/theme_bloc/app_theme_cubit.dart';
 import 'package:e_commerce/features/auth/domain/usecases/sign_out_usecase.dart';
 import 'package:e_commerce/features/home/data/datasources/home_remote_data_source.dart';
 import 'package:e_commerce/features/home/data/repositories/home_repository_impl.dart';
+import 'package:e_commerce/features/home/domain/usecases/cart_usecases/get_cart_usecase.dart';
 import 'package:e_commerce/features/home/domain/usecases/get_home_data.dart';
 import 'package:e_commerce/features/home/domain/usecases/wishlist_usecases/get_wishlist.dart';
 import 'package:e_commerce/features/home/domain/usecases/wishlist_usecases/toggle_wishlist.dart';
-import 'package:e_commerce/features/home/presentations/bloc/cart_bloc/cart_block.dart';
+import 'package:e_commerce/features/home/presentations/bloc/cart_bloc/cart_bloc.dart';
 import 'package:e_commerce/features/home/presentations/bloc/home_bloc/home_bloc.dart';
 import 'package:e_commerce/features/home/presentations/bloc/wishlist_bloc/wishlist_bloc.dart';
 import 'package:e_commerce/features/profile/data/datasources/remote/profile_remote_data_source.dart';
@@ -23,34 +24,29 @@ import 'package:firebase_storage/firebase_storage.dart';
 import 'package:get_it/get_it.dart';
 
 // Auth
-import 'features/auth/data/datasources/firebase_auth_datasource.dart';
-import 'features/auth/data/repositories/auth_repository_impl.dart';
-import 'features/auth/domain/repositories/auth_repository.dart';
-import 'features/auth/domain/usecases/sign_in_with_apple_usecase.dart';
-import 'features/auth/domain/usecases/sign_in_with_email_usecase.dart';
-import 'features/auth/domain/usecases/sign_in_with_facebook_usecase.dart';
-import 'features/auth/domain/usecases/sign_in_with_google_usecase.dart';
-import 'features/auth/domain/usecases/sign_in_with_phone_usecase.dart';
-import 'features/auth/domain/usecases/sign_up_with_email_usecase.dart';
-import 'features/auth/domain/usecases/verify_sms_code_usecase.dart';
-import 'features/auth/presentation/bloc/auth_bloc.dart';
+import '../../features/auth/data/datasources/firebase_auth_datasource.dart';
+import '../../features/auth/data/repositories/auth_repository_impl.dart';
+import '../../features/auth/domain/repositories/auth_repository.dart';
+import '../../features/auth/domain/usecases/sign_in_with_apple_usecase.dart';
+import '../../features/auth/domain/usecases/sign_in_with_email_usecase.dart';
+import '../../features/auth/domain/usecases/sign_in_with_facebook_usecase.dart';
+import '../../features/auth/domain/usecases/sign_in_with_google_usecase.dart';
+import '../../features/auth/domain/usecases/sign_in_with_phone_usecase.dart';
+import '../../features/auth/domain/usecases/sign_up_with_email_usecase.dart';
+import '../../features/auth/domain/usecases/verify_sms_code_usecase.dart';
+import '../../features/auth/presentation/bloc/auth_bloc.dart';
 
 // Home
-import 'features/home/domain/repositories/home_repository.dart';
+import '../../features/home/domain/repositories/home_repository.dart';
 
 // Wishlist
 
 final sl = GetIt.instance;
 
 Future<void> init() async {
-
-
   // Theme
   sl.registerLazySingleton<ThemeCubit>(() => ThemeCubit());
 
-  // Cart BLoc
-
-  sl.registerLazySingleton<CartBloc>(() => CartBloc());
   // Firebase
   sl.registerLazySingleton<FirebaseAuth>(() => FirebaseAuth.instance);
   sl.registerLazySingleton<FirebaseFirestore>(() => FirebaseFirestore.instance);
@@ -133,7 +129,6 @@ Future<void> init() async {
   );
 
   // ========== WISHLIST ==========
- 
 
   // Usecases
   sl.registerLazySingleton(() => GetWishlist(sl<HomeRepository>()));
@@ -144,6 +139,27 @@ Future<void> init() async {
     () => WishlistBloc(
       sl<GetWishlist>(),
       sl<ToggleWishlist>(),
+    ),
+  );
+
+  //
+  // ========== Cart ==========
+
+  // Usecases
+  sl.registerLazySingleton(() => GetCart(sl<HomeRepository>()));
+  sl.registerLazySingleton(() => AddToCart(sl<HomeRepository>()));
+  sl.registerLazySingleton(() => RemoveFromCart(sl<HomeRepository>()));
+  sl.registerLazySingleton(() => UpdateCartQty(sl<HomeRepository>()));
+  sl.registerLazySingleton(() => ClearCart(sl<HomeRepository>()));
+
+  // Bloc
+  sl.registerFactory(
+    () => CartBloc(
+      getCart: sl<GetCart>(),
+      addToCart: sl<AddToCart>(),
+      updateCartQty: sl<UpdateCartQty>(),
+      removeFromCart: sl<RemoveFromCart>(),
+      clearCart: sl<ClearCart>(),
     ),
   );
 }

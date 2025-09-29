@@ -10,7 +10,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'core/bloc/theme_bloc/app_theme_cubit.dart';
 import 'core/bloc/theme_bloc/app_theme_state.dart';
 import 'core/bloc/bloc_scope.dart';
-import 'injection_container.dart' as di;
+import 'core/di/injection_container.dart' as di;
 
 import 'core/locale/supported_locales.dart';
 import 'core/style/app_theme.dart';

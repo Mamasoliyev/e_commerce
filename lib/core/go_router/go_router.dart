@@ -56,7 +56,7 @@ final GoRouter router = GoRouter(
     ),
 
     GoRoute(
-      path: "/profile2",
+      path: "/profile",
       builder: (context, state) {
         final uid = FirebaseAuth.instance.currentUser?.uid ?? "";
         return ProfilePage(uid: uid);
@@ -75,7 +75,7 @@ final GoRouter router = GoRouter(
       },
     ),
     GoRoute(
-      path: "/card",
+      path: "/cart",
       builder: (context, state) => CartPage(),
     ),
   ],

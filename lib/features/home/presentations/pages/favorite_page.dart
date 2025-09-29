@@ -49,19 +49,21 @@ class FavoritePage extends StatelessWidget {
                 );
               }
 
-              if (wishlistState.isLoading) {
-                return const Center(child: CircularProgressIndicator());
-              }
+              // if (wishlistState.isLoading) {
+              //   return const Center(child: CircularProgressIndicator());
+              // }
 
               // HomeLoaded ichidagi barcha mahsulotlardan wishlistIds ga moslarini filter qilamiz
               final favorites = homeState.products
                   .where((p) => wishlistState.wishlistIds.contains(p.id))
                   .toList();
 
+              if (wishlistState.isLoading) {
+                return const Center(child: CircularProgressIndicator());
+              }
               if (favorites.isEmpty) {
                 return const Center(child: Text("No favourites yet"));
               }
-
               // Grid yoki List ko'rinishida chiqaramiz — HomePage bilan mos bo'lishi uchun Grid ishlatamiz
               return GridView.builder(
                 padding: const EdgeInsets.all(12),

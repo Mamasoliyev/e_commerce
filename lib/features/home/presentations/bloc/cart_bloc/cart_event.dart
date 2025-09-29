@@ -1,25 +1,32 @@
-import 'package:e_commerce/features/home/domain/entities/cart_itom.dart';
+part of 'cart_bloc.dart';
 
 abstract class CartEvent {}
 
-class AddToCart extends CartEvent {
+class LoadCart extends CartEvent {
+  final String uid;
+  LoadCart(this.uid);
+}
+
+class AddItem extends CartEvent {
+  final String uid;
   final CartItem item;
-  AddToCart(this.item);
+  AddItem(this.uid, this.item);
 }
 
-class RemoveFromCart extends CartEvent {
-  final String id;
-  RemoveFromCart(this.id);
+class RemoveItem extends CartEvent {
+  final String uid;
+  final String cartItemId;
+  RemoveItem(this.uid, this.cartItemId);
 }
 
-class IncreaseQuantity extends CartEvent {
-  final String id;
-  IncreaseQuantity(this.id);
+class UpdateQty extends CartEvent {
+  final String uid;
+  final String cartItemId;
+  final int qty;
+  UpdateQty(this.uid, this.cartItemId, this.qty);
 }
 
-class DecreaseQuantity extends CartEvent {
-  final String id;
-  DecreaseQuantity(this.id);
+class ClearCartEvent extends CartEvent {
+  final String uid;
+  ClearCartEvent(this.uid);
 }
-
-class CheckoutCart extends CartEvent {}
