@@ -205,14 +205,6 @@ class _ProductDetailsState extends State<ProductDetails> {
                         color: AppColors.productBlue,
                       ),
                     ),
-                    // TextSpan(
-                    //   text: "Read more",
-                    //   style: TextStyle(
-                    //     fontSize: 16.sp,
-                    //     fontWeight: FontWeight.bold,
-                    //     color: AppColors.textPrimary,
-                    //   ),
-                    // ),
                   ],
                 ),
               ),
