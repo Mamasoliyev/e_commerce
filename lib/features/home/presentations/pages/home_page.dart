@@ -106,7 +106,7 @@ class _HomePageState extends State<HomePage> {
                         ),
                         items: state.banners.map((banner) {
                           return ClipRRect(
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(11),
                             child: Image.network(
                               banner.imageUrl,
                               fit: BoxFit.cover,
@@ -116,7 +116,7 @@ class _HomePageState extends State<HomePage> {
                         }).toList(),
                       ),
 
-                    SizedBox(height: 20.h),
+                    SizedBox(height: 22.h),
 
                     Padding(
                       padding: EdgeInsets.symmetric(horizontal: 16.w),
@@ -230,23 +230,23 @@ class _ProductCardState extends State<ProductCard> {
     super.initState();
     _pageController = PageController();
 
-    if (widget.product.images.isNotEmpty) {
-      _timer = Timer.periodic(const Duration(seconds: 3), (timer) {
-        if (_currentPage < widget.product.images.length - 1) {
-          _currentPage++;
-        } else {
-          _currentPage = 0;
-        }
-
-        if (_pageController.hasClients) {
-          _pageController.animateToPage(
-            _currentPage,
-            duration: const Duration(milliseconds: 400),
-            curve: Curves.easeInOut,
-          );
-        }
-      });
-    }
+    // if (widget.product.images.isNotEmpty) {
+    //   _timer = Timer.periodic(const Duration(seconds: 3), (timer) {
+    //     if (_currentPage < widget.product.images.length - 1) {
+    //       _currentPage++;
+    //     } else {
+    //       _currentPage = 0;
+    //     }
+    //
+    //     if (_pageController.hasClients) {
+    //       _pageController.animateToPage(
+    //         _currentPage,
+    //         duration: const Duration(milliseconds: 400),
+    //         curve: Curves.easeInOut,
+    //       );
+    //     }
+    //   });
+    // }
   }
 
   @override

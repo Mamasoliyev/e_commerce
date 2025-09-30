@@ -35,7 +35,7 @@ class AppTheme {
 
     textTheme: const TextTheme(
       bodyLarge: TextStyle(fontSize: 16, color: AppColors.textPrimary),
-      bodyMedium: TextStyle(fontSize: 14, color: AppColors.textSecondary),
+      bodyMedium: TextStyle(fontSize: 14, color: AppColors.textPrimary),
       titleLarge: TextStyle(
         fontSize: 20,
         fontWeight: FontWeight.bold,
@@ -91,7 +91,7 @@ class AppTheme {
 
     textTheme: const TextTheme(
       bodyLarge: TextStyle(fontSize: 16, color: AppColors.darkTextPrimary),
-      bodyMedium: TextStyle(fontSize: 14, color: AppColors.darkTextSecondary),
+      bodyMedium: TextStyle(fontSize: 14, color: AppColors.darkTextPrimary),
       titleLarge: TextStyle(
         fontSize: 20,
         fontWeight: FontWeight.bold,
