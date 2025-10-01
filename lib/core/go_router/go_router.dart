@@ -2,6 +2,9 @@ import 'package:e_commerce/features/auth/presentation/pages/onboarding_page.dart
 import 'package:e_commerce/features/auth/presentation/pages/phone_number_page.dart';
 import 'package:e_commerce/features/auth/presentation/pages/sign_in_page.dart';
 import 'package:e_commerce/features/home/domain/entities/product.dart';
+import 'package:e_commerce/features/home/presentations/pages/all_products_page.dart';
+import 'package:e_commerce/features/home/presentations/pages/category_products_page.dart';
+import 'package:e_commerce/features/home/presentations/pages/catigories_page.dart';
 import 'package:e_commerce/features/home/presentations/pages/product_details.dart';
 import 'package:e_commerce/features/home/presentations/pages/profile_page.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -16,7 +19,6 @@ import '../../features/home/presentations/pages/favorite_page.dart';
 import '../../features/home/presentations/pages/home_page.dart';
 import '../../features/home/presentations/pages/navigation_page.dart';
 import '../../features/home/presentations/pages/search_page.dart';
-import '../../features/profile/presentation/pages/profile_page.dart';
 
 final GoRouter router = GoRouter(
   initialLocation: "/splash",
@@ -65,6 +67,34 @@ final GoRouter router = GoRouter(
       },
     ),
     GoRoute(
+      path: '/categories',
+      builder: (context, state) {
+        final data = state.extra as Map<String, dynamic>;
+        return CategoriesPage(
+          categories: data['categories'],
+          products: data['products'],
+        );
+      },
+    ),
+    GoRoute(
+      path: '/category-products',
+      builder: (context, state) {
+        final data = state.extra as Map<String, dynamic>;
+        return CategoryProductsPage(
+          categoryId: data['categoryId'],
+          products: data['products'],
+        );
+      },
+    ),
+    GoRoute(
+      path: "/all-products",
+      builder: (context, state) {
+        final products = state.extra as List<Product>;
+        return AllProductsPage(products: products);
+      },
+    ),
+
+    GoRoute(
       path: "/product-detail",
       builder: (context, state) {
         final product = state.extra as Product?;
@@ -76,15 +106,16 @@ final GoRouter router = GoRouter(
         return ProductDetails(product: product);
       },
     ),
-    GoRoute(path: "/card",
-    builder: (context, state) {
-      final product = state.extra as Product?;
-      if (product == null) {
-        return const CartPage();
-      }
-      return CartPage(initialProduct: product, initialQuantity : 1);
-    },
-    )
+    GoRoute(
+      path: "/card",
+      builder: (context, state) {
+        final product = state.extra as Product?;
+        if (product == null) {
+          return const CartPage();
+        }
+        return CartPage(initialProduct: product, initialQuantity: 1);
+      },
+    ),
   ],
 
   errorBuilder: (context, state) =>

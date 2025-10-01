@@ -193,6 +193,7 @@ class _ProfilePage2State extends State<ProfilePage2> {
                                     radius: 80.r,
                                     backgroundImage: _pickedImage != null
                                         ? FileImage(_pickedImage!)
+                                        // ignore: unnecessary_null_comparison
                                         : (user.photoUrl != null
                                                   ? NetworkImage(
                                                       user.photoUrl,
