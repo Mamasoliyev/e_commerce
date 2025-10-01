@@ -105,7 +105,7 @@ final GoRouter router = GoRouter(
       },
     ),
     GoRoute(
-      path: "/card",
+      path: "/cart",
       builder: (context, state) {
         final product = state.extra as Product?;
         if (product == null) {
