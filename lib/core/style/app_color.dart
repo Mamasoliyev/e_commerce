@@ -1,5 +1,7 @@
 import 'dart:ui';
 
+import 'package:flutter/material.dart';
+
 class AppColors {
   // Light
   static const Color primary = Color(0xFFDCD7A0);
@@ -14,6 +16,7 @@ class AppColors {
   static const Color error = Color(0xFFF44336);
   static const Color pink = Color(0xFFDDC5ED);
   static const Color background = Color(0xFFFFFFFF);
+  static const Color lightGrey = Color(0xFFE0E0E0);
 
   // Dark
   static const Color darkBackground = Color(0xFF121212);
