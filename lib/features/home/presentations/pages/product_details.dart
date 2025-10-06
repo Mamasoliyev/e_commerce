@@ -31,8 +31,8 @@ class _ProductDetailsState extends State<ProductDetails> {
   int _currentPage = 0;
   final PageController _pageController = PageController();
   int _selectedColorIndex = 0;
+  String? _uid;
 
-  /// 🔹 Ranglar ro‘yxati (Firebase image indexlariga bog‘lash uchun)
   final List<Color> _colors = [
     AppColors.pink,
     AppColors.productGray,
@@ -46,7 +46,22 @@ class _ProductDetailsState extends State<ProductDetails> {
     super.initState();
     final uid = sl<FirebaseAuth>().currentUser!.uid;
     context.read<CartBloc>().add(LoadCart(uid));
+    _initializeUid();
     context.read<ReviewBloc>().add(GetReviewsEvent(widget.product.id));
+  }
+
+  Future<void> _initializeUid() async {
+    final user = sl<FirebaseAuth>().currentUser;
+    if (user != null) {
+      setState(() {
+        _uid = user.uid;
+      });
+      context.read<CartBloc>().add(LoadCart(_uid!));
+    } else {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text("Please log in to use the cart")));
+    }
   }
 
   @override
@@ -89,178 +104,201 @@ class _ProductDetailsState extends State<ProductDetails> {
         },
         backgroundColor: AppColors.primary,
         foregroundColor: AppColors.textLight,
-        child: const Icon(Icons.comment, size: 33,),
+        child: const Icon(
+          Icons.comment,
+          size: 33,
+        ),
       ),
       body: SafeArea(
-        child: ListView(
-          padding: EdgeInsets.all(16.w),
-          children: [
-            /// 🔹 Product Image carousel
-            SizedBox(
-              height: 250.h,
-              child: PageView.builder(
-                controller: _pageController,
-                itemCount: widget.product.images.length,
-                onPageChanged: (index) {
-                  setState(() => _currentPage = index);
-                },
-                itemBuilder: (context, index) {
-                  return Image.network(
-                    widget.product.images[index],
-                    fit: BoxFit.contain,
-                  );
-                },
-              ),
-            ),
-            SizedBox(height: 20.h),
-
-            /// 🔹 Indicator dots
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: List.generate(
-                widget.product.images.length,
-                    (index) => Container(
-                  margin: EdgeInsets.symmetric(horizontal: 4.w),
-                  width: 8.w,
-                  height: 8.w,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: _currentPage == index
-                        ? AppColors.textPrimary
-                        : AppColors.productGray,
+        child: _uid == null
+            ? const Center(
+                child: CircularProgressIndicator(),
+              )
+            : ListView(
+                padding: EdgeInsets.all(16.w),
+                children: [
+                  /// 🔹 Product Image carousel
+                  SizedBox(
+                    height: 250.h,
+                    child: PageView.builder(
+                      controller: _pageController,
+                      itemCount: widget.product.images.length,
+                      onPageChanged: (index) {
+                        setState(() => _currentPage = index);
+                      },
+                      itemBuilder: (context, index) {
+                        return Image.network(
+                          widget.product.images[index],
+                          fit: BoxFit.contain,
+                        );
+                      },
+                    ),
                   ),
-                ),
-              ),
-            ),
-            SizedBox(height: 20.h),
+                  SizedBox(height: 20.h),
 
-            /// 🔹 Name
-            Text(
-              widget.product.name,
-              style: TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 22.sp,
-              ),
-            ),
-            SizedBox(height: 8.h),
-
-            /// 🔹 Rating
-            Row(
-              children: [
-                Container(
-                  padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
-                  decoration: BoxDecoration(
-                    color: Colors.black,
-                    borderRadius: BorderRadius.circular(4.r),
+                  /// 🔹 Indicator dots
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: List.generate(
+                      widget.product.images.length,
+                      (index) => Container(
+                        margin: EdgeInsets.symmetric(horizontal: 4.w),
+                        width: 8.w,
+                        height: 8.w,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: _currentPage == index
+                              ? AppColors.textPrimary
+                              : AppColors.productGray,
+                        ),
+                      ),
+                    ),
                   ),
-                  child: Row(
+                  SizedBox(height: 20.h),
+
+                  /// 🔹 Name
+                  Text(
+                    widget.product.name,
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 22.sp,
+                    ),
+                  ),
+                  SizedBox(height: 8.h),
+
+                  /// 🔹 Rating
+                  Row(
                     children: [
-                      const Icon(Icons.star, color: Colors.white, size: 16),
-                      SizedBox(width: 4.w),
+                      Container(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 6.w,
+                          vertical: 2.h,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.black,
+                          borderRadius: BorderRadius.circular(4.r),
+                        ),
+                        child: Row(
+                          children: [
+                            const Icon(
+                              Icons.star,
+                              color: Colors.white,
+                              size: 16,
+                            ),
+                            SizedBox(width: 4.w),
+                            Text(
+                              "4.9",
+                              style: TextStyle(
+                                fontSize: 14.sp,
+                                fontWeight: FontWeight.w500,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      SizedBox(width: 6.w),
                       Text(
-                        "4.9",
+                        "(${widget.product.averageRating} Review)",
                         style: TextStyle(
-                          fontSize: 14.sp,
-                          fontWeight: FontWeight.w500,
-                          color: Colors.white,
+                          fontSize: 13.sp,
+                          color: AppColors.productBlue,
                         ),
                       ),
                     ],
                   ),
-                ),
-                SizedBox(width: 6.w),
-                Text(
-                  "(${widget.product.averageRating} Review)",
-                  style: TextStyle(
-                    fontSize: 13.sp,
-                    color: AppColors.productBlue,
+                  SizedBox(height: 16.h),
+
+                  Text(
+                    "\$${widget.product.price.toStringAsFixed(2)}",
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 20.sp,
+                      color: AppColors.textPrimary,
+                    ),
                   ),
-                ),
-              ],
-            ),
-            SizedBox(height: 16.h),
 
-            /// 🔹 Color options
-            Text(
-              "Color",
-              style: TextStyle(
-                fontWeight: FontWeight.w600,
-                fontSize: 20.sp,
-              ),
-            ),
-            SizedBox(height: 8.h),
+                  /// 🔹 Color options
+                  Text(
+                    "Color",
+                    style: TextStyle(
+                      fontWeight: FontWeight.w600,
+                      fontSize: 20.sp,
+                    ),
+                  ),
+                  SizedBox(height: 8.h),
 
-            /// 🔹 Rang tugmalari Firebase ro‘yxatiga bog‘langan
-            Row(
-              children: List.generate(
-                widget.product.images.length,
-                    (index) => _colorDot(
-                  _colors[index % _colors.length], // ranglar listdan olinadi
-                  index,
-                ),
-              ),
-            ),
+                  /// 🔹 Rang tugmalari Firebase ro‘yxatiga bog‘langan
+                  Row(
+                    children: List.generate(
+                      widget.product.images.length,
+                      (index) => _colorDot(
+                        _colors[index % _colors.length],
+                        index,
+                      ),
+                    ),
+                  ),
 
-            SizedBox(height: 16.h),
+                  SizedBox(height: 16.h),
 
-            /// 🔹 Description
-            Text(
-              widget.product.description,
-              style: TextStyle(
-                fontSize: 16.sp,
-                color: AppColors.productBlue,
-              ),
-            ),
-            SizedBox(height: 16.h),
+                  /// 🔹 Description
+                  Text(
+                    widget.product.description,
+                    style: TextStyle(
+                      fontSize: 16.sp,
+                      color: AppColors.productBlue,
+                    ),
+                  ),
+                  SizedBox(height: 16.h),
 
-            /// 🔹 Reviews
-            BlocBuilder<ReviewBloc, ReviewState>(
-              builder: (context, state) {
-                if (state is ReviewLoading) {
-                  return const Center(child: CircularProgressIndicator());
-                } else if (state is ReviewLoaded) {
-                  final reviews = state.reviews;
-                  if (reviews.isEmpty) {
-                    return const Text("Hozircha izoh yo‘q");
-                  }
-                  return Column(
-                    children: reviews.map((review) {
-                      return ListTile(
-                        leading: const Icon(Icons.person),
-                        title: Text(review.userName ?? 'No name'),
-                        subtitle: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: List.generate(
-                                5,
-                                    (starIndex) => Icon(
-                                  starIndex < review.rating
-                                      ? Icons.star
-                                      : Icons.star_border,
-                                  size: 16,
-                                  color: Colors.amber,
-                                ),
+                  /// 🔹 Reviews
+                  BlocBuilder<ReviewBloc, ReviewState>(
+                    builder: (context, state) {
+                      if (state is ReviewLoading) {
+                        return const Center(child: CircularProgressIndicator());
+                      } else if (state is ReviewLoaded) {
+                        final reviews = state.reviews;
+                        if (reviews.isEmpty) {
+                          return const Text("Hozircha izoh yo‘q");
+                        }
+                        return Column(
+                          children: reviews.map((review) {
+                            return ListTile(
+                              leading: const Icon(Icons.person),
+                              title: Text(review.userName ?? 'No name'),
+                              subtitle: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    children: List.generate(
+                                      5,
+                                      (starIndex) => Icon(
+                                        starIndex < review.rating
+                                            ? Icons.star
+                                            : Icons.star_border,
+                                        size: 16,
+                                        color: Colors.amber,
+                                      ),
+                                    ),
+                                  ),
+                                  Text(review.comment),
+                                ],
                               ),
-                            ),
-                            Text(review.comment),
-                          ],
-                        ),
-                        trailing: Text(
-                          "${review.createdAt.day}/${review.createdAt.month}/${review.createdAt.year}",
-                          style: const TextStyle(fontSize: 12),
-                        ),
-                      );
-                    }).toList(),
-                  );
-                } else if (state is ReviewError) {
-                  return Text("Xatolik: ${state.message}");
-                }
-                return const SizedBox.shrink();
-              },
-            ),
-          ],
-        ),
+                              trailing: Text(
+                                "${review.createdAt.day}/${review.createdAt.month}/${review.createdAt.year}",
+                                style: const TextStyle(fontSize: 12),
+                              ),
+                            );
+                          }).toList(),
+                        );
+                      } else if (state is ReviewError) {
+                        return Text("Xatolik: ${state.message}");
+                      }
+                      return const SizedBox.shrink();
+                    },
+                  ),
+                ],
+              ),
       ),
 
       bottomNavigationBar: _buildBottomBar(context),
@@ -277,121 +315,60 @@ class _ProductDetailsState extends State<ProductDetails> {
                 (e) => e.productId == widget.product.id,
             orElse: () => CartItemModel.empty(),
           );
+
           final inCart = item.productId.isNotEmpty;
-          if (!inCart) {
-            return Container(
-              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
-              child: Row(
-                children: [
-                  Text(
-                    "\$${widget.product.price.toStringAsFixed(2)}",
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 20.sp,
-                      color: AppColors.textPrimary,
+
+          return Container(
+            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor:
+                    inCart ? Colors.grey : AppColors.primary,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8.r),
                     ),
                   ),
-                  const Spacer(),
-                  ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8.r),
-                      ),
-                    ),
-                    onPressed: () {
-                      final uid = sl<FirebaseAuth>().currentUser!.uid;
-                      context.read<CartBloc>().add(
-                        AddItem(
-                          uid,
-                          CartItem(
-                            id: '',
-                            productId: widget.product.id,
-                            name: widget.product.name,
-                            imageUrl: widget.product.images[0],
-                            price: widget.product.price,
-                            qty: 1,
-                            addedAt: DateTime.now(),
-                          ),
+                  onPressed: (!inCart && _uid != null)
+                      ? () {
+                    final uid = sl<FirebaseAuth>().currentUser!.uid;
+                    context.read<CartBloc>().add(
+                      AddItem(
+                        uid,
+                        CartItem(
+                          id: '',
+                          productId: widget.product.id,
+                          name: widget.product.name,
+                          imageUrl: widget.product.images[0],
+                          price: widget.product.price,
+                          qty: 1,
+                          addedAt: DateTime.now(),
                         ),
-                      );
-                      log("Mahsulot qo'shildi");
-                    },
-                    child: Text(
-                      "Add to Cart",
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 16.sp,
-                        color: AppColors.textPrimary,
                       ),
-                    ),
-                  ),
-                ],
-              ),
-            );
-          } else {
-            return Container(
-              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
-              child: Row(
-                children: [
-                  IconButton(
-                    onPressed: () {
-                      final uid = sl<FirebaseAuth>().currentUser!.uid;
-                      if (item.qty > 1) {
-                        context.read<CartBloc>().add(
-                          UpdateQty(uid, item.id, item.qty - 1),
-                        );
-                      } else {
-                        context.read<CartBloc>().add(
-                          RemoveItem(uid, item.id),
-                        );
-                      }
-                    },
-                    icon: const Icon(Icons.remove_circle_outline, size: 28),
-                  ),
-                  Text(
-                    "${item.qty}",
+                    );
+                    log("Mahsulot qo'shildi");
+                  }
+                      : null,
+                  child: Text(
+                    inCart ? "Added" : "Add to Cart",
                     style: TextStyle(
-                      fontSize: 18.sp,
                       fontWeight: FontWeight.bold,
+                      fontSize: 16.sp,
+                      color: AppColors.textLight,
                     ),
                   ),
-                  IconButton(
-                    onPressed: () {
-                      final uid = sl<FirebaseAuth>().currentUser!.uid;
-                      context.read<CartBloc>().add(
-                        UpdateQty(uid, item.id, item.qty + 1),
-                      );
-                    },
-                    icon: const Icon(Icons.add_circle_outline, size: 28),
-                  ),
-                  const Spacer(),
-                  ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8.r),
-                      ),
-                    ),
-                    onPressed: () => context.push('/cart'),
-                    child: Text(
-                      "Go to Cart",
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 16.sp,
-                        color: AppColors.textPrimary,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            );
-          }
+                ),
+              ],
+            ),
+          );
         }
         return const SizedBox.shrink();
       },
     );
   }
+
 
   /// 🔹 Rang tanlash tugmasi
   Widget _colorDot(Color color, int index) {
@@ -412,16 +389,14 @@ class _ProductDetailsState extends State<ProductDetails> {
           color: color,
           border: isSelected
               ? Border.all(
-            color: AppColors.textLight,
-            width: 3,
-          )
+                  color: AppColors.textLight,
+                  width: 3,
+                )
               : null,
         ),
       ),
     );
   }
-
-
 
   /// 🔹 Review qo‘shish BottomSheet
   void _showAddReviewBottomSheet(BuildContext context) {
@@ -450,7 +425,7 @@ class _ProductDetailsState extends State<ProductDetails> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: List.generate(
                   5,
-                      (index) => IconButton(
+                  (index) => IconButton(
                     icon: Icon(
                       index < rating ? Icons.star : Icons.star_border,
                       color: Colors.amber,
@@ -502,3 +477,4 @@ class _ProductDetailsState extends State<ProductDetails> {
     );
   }
 }
+
