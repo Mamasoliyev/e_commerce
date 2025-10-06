@@ -1,4 +1,4 @@
-import 'package:e_commerce/features/home/domain/usecases/get_home_data.dart';
+import 'package:e_commerce/features/home/domain/usecases/home_usecases/get_home_data.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'home_event.dart';
 import 'home_state.dart';

@@ -22,4 +22,5 @@ class Product {
     required this.reviewCount,
     required this.isFlashSale,
   });
+
 }

@@ -1,3 +1,4 @@
+import 'package:e_commerce/features/home/data/datasources/home_remote_data_source.dart';
 import 'package:e_commerce/features/home/data/models/cart_item_model.dart';
 import 'package:e_commerce/features/home/domain/entities/cart_item.dart';
 
@@ -5,7 +6,6 @@ import '../../domain/entities/product.dart';
 import '../../domain/entities/category.dart';
 import '../../domain/entities/banner.dart';
 import '../../domain/repositories/home_repository.dart';
-import '../datasources/home_remote_data_source.dart';
 
 class HomeRepositoryImpl implements HomeRepository {
   final HomeRemoteDataSource remote;
@@ -77,4 +77,11 @@ return entities;
 
   @override
   Future<void> clearCart(String uid) => remote.clearCart(uid);
+
+  @override
+  Future<Product?> getProductById(String productId) async {
+    final model = await remote.getProductById(productId);
+    return model;
+  }
+
 }

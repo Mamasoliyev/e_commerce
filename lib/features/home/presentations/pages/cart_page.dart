@@ -41,7 +41,7 @@ class _CartPageState extends State<CartPage> {
           return Scaffold(
             appBar: AppBar(
               title: const Text("Savat"),
-              backgroundColor: Colors.white,
+              backgroundColor: AppColors.textLight,
               elevation: 1,
             ),
             body: items.isEmpty

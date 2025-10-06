@@ -1,5 +1,5 @@
-import '../entities/banner.dart';
-import '../repositories/home_repository.dart';
+import '../../entities/banner.dart';
+import '../../repositories/home_repository.dart';
 
 class GetBanners {
   final HomeRepository repo;

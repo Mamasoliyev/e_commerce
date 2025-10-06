@@ -1,10 +1,10 @@
+import 'package:e_commerce/core/style/app_color.dart';
 import 'package:e_commerce/features/home/presentations/pages/cart_page.dart';
 import 'package:e_commerce/features/home/presentations/pages/favorite_page.dart';
 import 'package:e_commerce/features/home/presentations/pages/home_page.dart';
 import 'package:e_commerce/features/profile/presentation/pages/profile_page.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:animated_bottom_navigation_bar/animated_bottom_navigation_bar.dart';
 
 class NavigationPage extends StatefulWidget {
   const NavigationPage({super.key});
@@ -23,36 +23,77 @@ class _NavigationPageState extends State<NavigationPage> {
     ProfilePage(uid: FirebaseAuth.instance.currentUser?.uid ?? ""),
   ];
 
-  // final List<String> _titles = ["Home", "Cart", "Favorite", "Profile"];
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      // appBar: AppBar(
-      //   title: Text(_titles[_currentIndex]),
-      // ),
       body: IndexedStack(
         index: _currentIndex,
-        children: [..._pages],
+        children: _pages,
       ),
-      bottomNavigationBar: AnimatedBottomNavigationBar(
-        icons: const [
-          Icons.home,
-          Icons.card_giftcard,
-          Icons.favorite,
-          Icons.person,
-        ],
-        activeIndex: _currentIndex,
-        gapLocation: GapLocation.none,
-        notchSmoothness: NotchSmoothness.defaultEdge,
-        leftCornerRadius: 32,
-        rightCornerRadius: 32,
+      bottomNavigationBar: BottomNavigationBar(
+        type: BottomNavigationBarType.fixed,
+        currentIndex: _currentIndex,
+        selectedItemColor: AppColors.primary,
+        unselectedItemColor: AppColors.productBlue,
+        showSelectedLabels: false,
+        showUnselectedLabels: false,
+        elevation: 0,
         onTap: (index) {
-          setState(() => _currentIndex = index);
+          setState(() {
+            _currentIndex = index;
+          });
         },
-        activeColor: Colors.blue,
-        inactiveColor: Colors.grey,
-        backgroundColor: Colors.black,
+        items: const [
+          BottomNavigationBarItem(
+            icon: Icon(Icons.home_outlined, size: 26),
+            activeIcon: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.home, size: 26),
+                SizedBox(height: 4),
+                Icon(Icons.circle, size: 8),
+              ],
+            ),
+            label: '',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.shopping_cart_outlined, size: 26),
+            activeIcon: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.shopping_cart, size: 26),
+                SizedBox(height: 4),
+                Icon(Icons.circle, size: 8),
+              ],
+            ),
+            label: '',
+          ),
+         
+          BottomNavigationBarItem(
+            icon: Icon(Icons.favorite_border, size: 26),
+            activeIcon: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.favorite, size: 26),
+                SizedBox(height: 4),
+                Icon(Icons.circle, size: 8),
+              ],
+            ),
+            label: '',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.person_outline, size: 26),
+            activeIcon: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.person, size: 26),
+                SizedBox(height: 4),
+                Icon(Icons.circle, size: 8),
+              ],
+            ),
+            label: '',
+          ),
+        ],
       ),
     );
   }

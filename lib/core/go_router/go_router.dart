@@ -3,7 +3,7 @@ import 'package:e_commerce/features/auth/presentation/pages/phone_number_page.da
 import 'package:e_commerce/features/auth/presentation/pages/sign_in_page.dart';
 import 'package:e_commerce/features/home/domain/entities/product.dart';
 import 'package:e_commerce/features/home/presentations/pages/product_details.dart';
-import 'package:e_commerce/features/profile/presentation/pages/profile_page.dart';
+import 'package:e_commerce/features/home/presentations/pages/profile_page.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -11,12 +11,15 @@ import 'package:go_router/go_router.dart';
 import '../../features/auth/presentation/pages/phone_sms_code_page.dart';
 import '../../features/auth/presentation/pages/sign_up_page.dart';
 import '../../features/auth/presentation/pages/splash_page.dart';
+import '../../features/home/presentations/pages/all_products_page.dart';
 import '../../features/home/presentations/pages/cart_page.dart';
+import '../../features/home/presentations/pages/category_products_page.dart';
+import '../../features/home/presentations/pages/catigories_page.dart';
 import '../../features/home/presentations/pages/favorite_page.dart';
 import '../../features/home/presentations/pages/home_page.dart';
 import '../../features/home/presentations/pages/navigation_page.dart';
-
-final GoRouter router = GoRouter(
+class AppRouter{
+static  final GoRouter router = GoRouter(
   initialLocation: "/splash",
   routes: [
     // Splash
@@ -49,19 +52,46 @@ final GoRouter router = GoRouter(
 
     GoRoute(path: "/home", builder: (context, state) => const HomePage()),
     GoRoute(path: "/", builder: (context, state) => const NavigationPage()),
-
     GoRoute(
       path: "/favorite",
       builder: (context, state) => const FavoritePage(),
     ),
 
     GoRoute(
-      path: "/profile",
+      path: "/profile2",
       builder: (context, state) {
         final uid = FirebaseAuth.instance.currentUser?.uid ?? "";
-        return ProfilePage(uid: uid);
+        return ProfilePage2(uid: uid);
       },
     ),
+    GoRoute(
+      path: '/categories',
+      builder: (context, state) {
+        final data = state.extra as Map<String, dynamic>;
+        return CategoriesPage(
+          categories: data['categories'],
+          products: data['products'],
+        );
+      },
+    ),
+    GoRoute(
+      path: '/category-products',
+      builder: (context, state) {
+        final data = state.extra as Map<String, dynamic>;
+        return CategoryProductsPage(
+          categoryId: data['categoryId'],
+          products: data['products'],
+        );
+      },
+    ),
+    GoRoute(
+      path: "/all-products",
+      builder: (context, state) {
+        final products = state.extra as List<Product>;
+        return AllProductsPage(products: products);
+      },
+    ),
+
     GoRoute(
       path: "/product-detail",
       builder: (context, state) {
@@ -76,10 +106,35 @@ final GoRouter router = GoRouter(
     ),
     GoRoute(
       path: "/cart",
-      builder: (context, state) => CartPage(),
+      builder: (context, state) {
+        final product = state.extra as Product?;
+        if (product == null) {
+          return const CartPage();
+        }
+        return CartPage();
+      },
     ),
+   GoRoute(
+        path: '/wishlist/:id',
+        builder: (context, state) {
+          final id = state.pathParameters['id']!;
+          return Scaffold(
+            appBar: AppBar(title: const Text('Wishlist Page')),
+            body: Center(child: Text('Wishlist ID: $id')),
+          );
+        },
+      ),
+      GoRoute(
+        path: '/product/:id',
+        builder: (context, state) {
+          final id = state.pathParameters['id']!;
+          return ProductDetailsLoader(productId: id);
+        },
+      ),
+
   ],
 
   errorBuilder: (context, state) =>
       Scaffold(body: Center(child: Text("❌ Page not found: ${state.uri}"))),
 );
+}

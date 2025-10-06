@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:carousel_slider/carousel_slider.dart';
+import 'package:e_commerce/core/style/app_color.dart';
 import 'package:e_commerce/features/home/presentations/bloc/wishlist_bloc/wishlist_bloc.dart';
 import 'package:e_commerce/features/home/presentations/bloc/wishlist_bloc/wishlist_event.dart';
 import 'package:e_commerce/features/home/presentations/bloc/wishlist_bloc/wishlist_state.dart';
@@ -23,7 +24,7 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
- 
+
   @override
   void initState() {
     super.initState();
@@ -41,6 +42,8 @@ class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return BlocBuilder<HomeBloc, HomeState>(
       builder: (context, state) {
         if (state is HomeLoading) {
@@ -116,17 +119,46 @@ class _HomePageState extends State<HomePage> {
                         }).toList(),
                       ),
 
-                    SizedBox(height: 20.h),
+                    SizedBox(height: 22.h),
 
-                    Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 16.w),
-                      child: Text(
-                        "Categories",
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 24.sp,
+                    Row(
+                      children: [
+                        Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 16.w),
+                          child: Text(
+                            "Categories",
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 24.sp,
+                            ),
+                          ),
                         ),
-                      ),
+                        Spacer(),
+                        Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 16.w),
+                          child: TextButton(
+                            onPressed: () {
+                              context.push(
+                                "/categories",
+                                extra: {
+                                  "categories": state.categories,
+                                  "products": state.products,
+                                },
+                              );
+                            },
+                            child: Text(
+                              // LocaleKeys.see_all.tr(),
+                              "see all",
+                              style: TextStyle(
+                                color: isDark
+                                    ? AppColors.darkTextSecondary
+                                    : AppColors.darkBackground,
+                                fontSize: 20,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                     SizedBox(height: 10.h),
 
@@ -138,28 +170,46 @@ class _HomePageState extends State<HomePage> {
                         padding: EdgeInsets.symmetric(horizontal: 16.w),
                         itemBuilder: (context, index) {
                           final category = state.categories[index];
-                          return Container(
-                            width: 100.w,
-                            margin: EdgeInsets.only(right: 10.w),
-                            child: Column(
-                              children: [
-                                Expanded(
-                                  child: ClipRRect(
-                                    borderRadius: BorderRadius.circular(10),
-                                    child: Image.network(
-                                      category.iconUrl,
-                                      fit: BoxFit.cover,
-                                      width: 100.w,
+                          return InkWell(
+                            onTap: () {
+                              context.push(
+                                "/category-products",
+                                extra: {
+                                  "categoryId": category.id,
+                                  "products": state.products,
+                                },
+                              );
+                            },
+                            child: Container(
+                              width: 80.w,
+                              margin: EdgeInsets.only(right: 12.w),
+                              child: Column(
+                                children: [
+                                  CircleAvatar(
+                                    radius: 35,
+                                    backgroundColor: AppColors.lightGrey,
+                                    child: Padding(
+                                      padding: const EdgeInsets.all(8.0),
+                                      child: Image.network(
+                                        category.iconUrl,
+                                        fit: BoxFit.contain,
+                                      ),
                                     ),
                                   ),
-                                ),
-                                SizedBox(height: 5.h),
-                                Text(
-                                  category.name['en'] ?? 'No name',
-                                  style: TextStyle(fontSize: 14.sp),
-                                  textAlign: TextAlign.center,
-                                ),
-                              ],
+
+                                  SizedBox(height: 6.h),
+                                  Text(
+                                    category.name['en'] ?? 'No name',
+                                    style: TextStyle(
+                                      fontSize: 12.sp,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                    textAlign: TextAlign.center,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ],
+                              ),
                             ),
                           );
                         },
@@ -167,16 +217,40 @@ class _HomePageState extends State<HomePage> {
                     ),
 
                     SizedBox(height: 20.h),
-
-                    Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 16.w),
-                      child: Text(
-                        "Products",
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 24.sp,
+                    Row(
+                      children: [
+                        Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 16.w),
+                          child: Text(
+                            "Products",
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 24.sp,
+                            ),
+                          ),
                         ),
-                      ),
+                        Spacer(),
+                        Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 16.w),
+                          child: TextButton(
+                            onPressed: () {
+                              context.push(
+                                "/all-products",
+                                extra: state.products,
+                              );
+                            },
+                            child: Text(
+                              "see all",
+                              style: TextStyle(
+                                color: isDark
+                                    ? AppColors.darkTextSecondary
+                                    : AppColors.darkBackground,
+                                fontSize: 20,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                     SizedBox(height: 10.h),
                     GridView.builder(
@@ -230,23 +304,23 @@ class _ProductCardState extends State<ProductCard> {
     super.initState();
     _pageController = PageController();
 
-    if (widget.product.images.isNotEmpty) {
-      _timer = Timer.periodic(const Duration(seconds: 3), (timer) {
-        if (_currentPage < widget.product.images.length - 1) {
-          _currentPage++;
-        } else {
-          _currentPage = 0;
-        }
-
-        if (_pageController.hasClients) {
-          _pageController.animateToPage(
-            _currentPage,
-            duration: const Duration(milliseconds: 400),
-            curve: Curves.easeInOut,
-          );
-        }
-      });
-    }
+    // if (widget.product.images.isNotEmpty) {
+    //   _timer = Timer.periodic(const Duration(seconds: 3), (timer) {
+    //     if (_currentPage < widget.product.images.length - 1) {
+    //       _currentPage++;
+    //     } else {
+    //       _currentPage = 0;
+    //     }
+    //
+    //     if (_pageController.hasClients) {
+    //       _pageController.animateToPage(
+    //         _currentPage,
+    //         duration: const Duration(milliseconds: 400),
+    //         curve: Curves.easeInOut,
+    //       );
+    //     }
+    //   });
+    // }
   }
 
   @override

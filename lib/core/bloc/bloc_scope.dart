@@ -15,7 +15,7 @@ class BlocScope extends StatelessWidget {
   final Widget child;
 
   BlocScope({super.key, required this.child});
-  final uid = FirebaseAuth.instance.currentUser!.uid;
+  final uid = FirebaseAuth.instance.currentUser?.uid;
   @override
   Widget build(BuildContext context) {
     return MultiBlocProvider(
@@ -24,14 +24,12 @@ class BlocScope extends StatelessWidget {
         BlocProvider(create: (context) => sl<AuthBloc>()),
         BlocProvider(create: (context) => sl<HomeBloc>()),
         BlocProvider(create: (context) => sl<ProfileBloc>()),
-        BlocProvider(create: (context) => sl<CartBloc>()),
         BlocProvider(create: (context) => sl<WishlistBloc>()),
         BlocProvider(
-          create: (context) => sl<CartBloc>()..add(LoadCart(uid)),
+          create: (context) => sl<CartBloc>()..add(LoadCart(uid??'')),
           child: CartPage(),
         ),
         BlocProvider(create: (context) => sl<ReviewBloc>()),
-
       ],
       child: child,
     );

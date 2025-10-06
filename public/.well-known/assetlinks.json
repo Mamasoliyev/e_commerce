@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.ecommerce.e_commerce",
+      "sha256_cert_fingerprints": [
+        "47:86:6B:2C:8B:56:36:2F:01:5C:13:E9:DE:5A:26:F3:C6:30:56:A1:0B:53:3E:AD:99:F4:AE:AC:01:86:9A:9D"
+      ]
+    }
+  }
+]

@@ -1,1 +1,46 @@
-{"flutter":{"platforms":{"android":{"default":{"projectId":"e-commerce-bfa1b","appId":"1:992100266525:android:e0519522f075960ceb0cf4","fileOutput":"android/app/google-services.json"}},"dart":{"lib/firebase_options.dart":{"projectId":"e-commerce-bfa1b","configurations":{"android":"1:992100266525:android:e0519522f075960ceb0cf4","ios":"1:992100266525:ios:564f72fe1391b652eb0cf4","macos":"1:992100266525:ios:564f72fe1391b652eb0cf4","web":"1:992100266525:web:c17c8c99d5a9ddf9eb0cf4","windows":"1:992100266525:web:4df664f98407e140eb0cf4"}}}}}}
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "e-commerce-bfa1b",
+          "appId": "1:992100266525:android:e0519522f075960ceb0cf4",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "e-commerce-bfa1b",
+          "configurations": {
+            "android": "1:992100266525:android:e0519522f075960ceb0cf4",
+            "ios": "1:992100266525:ios:564f72fe1391b652eb0cf4",
+            "macos": "1:992100266525:ios:564f72fe1391b652eb0cf4",
+            "web": "1:992100266525:web:c17c8c99d5a9ddf9eb0cf4",
+            "windows": "1:992100266525:web:4df664f98407e140eb0cf4"
+          }
+        }
+      }
+    }
+  },
+  "functions": [
+    {
+      "source": "functions",
+      "codebase": "default",
+      "ignore": [
+        "node_modules",
+        ".git",
+        "firebase-debug.log",
+        "firebase-debug.*.log",
+        "*.local"
+      ]
+    }
+  ],
+  "hosting": {
+    "public": "public",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ]
+  }
+}
