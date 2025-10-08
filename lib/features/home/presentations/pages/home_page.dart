@@ -5,6 +5,7 @@ import 'package:e_commerce/features/home/presentations/bloc/wishlist_bloc/wishli
 import 'package:e_commerce/features/home/presentations/bloc/wishlist_bloc/wishlist_event.dart';
 import 'package:e_commerce/features/home/presentations/bloc/wishlist_bloc/wishlist_state.dart';
 import 'package:e_commerce/core/di/injection_container.dart';
+import 'package:e_commerce/generated/locale_keys.g.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -14,7 +15,7 @@ import '../../domain/entities/product.dart';
 import '../bloc/home_bloc/home_bloc.dart';
 import '../bloc/home_bloc/home_event.dart';
 import '../bloc/home_bloc/home_state.dart';
-import 'search_page.dart';
+import 'search.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -24,7 +25,6 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-
   @override
   void initState() {
     super.initState();
@@ -38,7 +38,6 @@ class _HomePageState extends State<HomePage> {
       context.read<WishlistBloc>().add(LoadWishlist(uid));
     }
   }
-
 
   @override
   Widget build(BuildContext context) {
@@ -67,9 +66,9 @@ class _HomePageState extends State<HomePage> {
                           Expanded(
                             child: GestureDetector(
                               onTap: () {
-                                showSearch(
-                                  context: context,
-                                  delegate: SearchPage(state.products),
+                                context.push(
+                                  "/search",
+                                  extra: state.products,
                                 );
                               },
                               child: Container(
@@ -148,7 +147,7 @@ class _HomePageState extends State<HomePage> {
                             },
                             child: Text(
                               // LocaleKeys.see_all.tr(),
-                              "see all",
+                              "See all",
                               style: TextStyle(
                                 color: isDark
                                     ? AppColors.darkTextSecondary
@@ -240,7 +239,7 @@ class _HomePageState extends State<HomePage> {
                               );
                             },
                             child: Text(
-                              "see all",
+                              "See all",
                               style: TextStyle(
                                 color: isDark
                                     ? AppColors.darkTextSecondary
@@ -373,7 +372,9 @@ class _ProductCardState extends State<ProductCard> {
                       onTap: () {
                         context.read<WishlistBloc>().add(
                           ToggleWishlistEvent(
-                            sl<FirebaseAuth>().currentUser!.uid, // 🔑 bu joyda FirebaseAuth.instance.currentUser!.uid qo‘y
+                            sl<FirebaseAuth>()
+                                .currentUser!
+                                .uid, // 🔑 bu joyda FirebaseAuth.instance.currentUser!.uid qo‘y
                             product.id,
                             isLiked,
                           ),
@@ -390,7 +391,6 @@ class _ProductCardState extends State<ProductCard> {
                   },
                 ),
               ),
-
             ],
           ),
           const SizedBox(height: 6),

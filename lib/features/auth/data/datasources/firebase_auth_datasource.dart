@@ -1,6 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter_facebook_auth/flutter_facebook_auth.dart';
+// import 'package:flutter_facebook_auth/flutter_facebook_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 
@@ -71,20 +71,20 @@ class FirebaseAuthDatasource {
     return user;
   }
 
-  // FACEBOOK
-  Future<User?> signInWithFacebook() async {
-    final result = await FacebookAuth.instance.login();
-    if (result.accessToken == null) return null;
+  // // FACEBOOK
+  // Future<User?> signInWithFacebook() async {
+  //   final result = await FacebookAuth.instance.login();
+  //   if (result.accessToken == null) return null;
 
-    final credential = FacebookAuthProvider.credential(
-      result.accessToken!.token,
-    );
+  //   final credential = FacebookAuthProvider.credential(
+  //     result.accessToken!.token,
+  //   );
 
-    final res = await _auth.signInWithCredential(credential);
-    final user = res.user;
-    if (user != null) await _saveUserToFirestore(user);
-    return user;
-  }
+  //   final res = await _auth.signInWithCredential(credential);
+  //   final user = res.user;
+  //   if (user != null) await _saveUserToFirestore(user);
+  //   return user;
+  // }
 
   // APPLE
   Future<User?> signInWithApple() async {

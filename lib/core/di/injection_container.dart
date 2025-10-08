@@ -20,7 +20,7 @@ import 'package:e_commerce/features/profile/domain/usecases/get_user_profile.dar
 import 'package:e_commerce/features/profile/domain/usecases/logout_usecase.dart';
 import 'package:e_commerce/features/profile/domain/usecases/update_user_profile.dart';
 import 'package:e_commerce/features/profile/domain/usecases/upload_profile_image.dart';
-import 'package:e_commerce/features/profile/presentation/blocs/profile_bloc.dart';
+import 'package:e_commerce/features/profile/presentation/blocs/profile_bloc/profile_bloc.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:get_it/get_it.dart';
@@ -78,7 +78,7 @@ Future<void> init() async {
   sl.registerLazySingleton(() => SignInWithEmail(sl<AuthRepository>()));
   sl.registerLazySingleton(() => SignUpWithEmail(sl<AuthRepository>()));
   sl.registerLazySingleton(() => SignInWithGoogle(sl<AuthRepository>()));
-  sl.registerLazySingleton(() => SignInWithFacebook(sl<AuthRepository>()));
+  // sl.registerLazySingleton(() => SignInWithFacebook(sl<AuthRepository>()));
   sl.registerLazySingleton(() => SignInWithApple(sl<AuthRepository>()));
   sl.registerLazySingleton(() => SignInWithPhone(sl<AuthRepository>()));
   sl.registerLazySingleton(() => VerifySmsCode(sl<AuthRepository>()));
@@ -90,7 +90,7 @@ Future<void> init() async {
       signInWithEmail: sl(),
       signUpWithEmail: sl(),
       signInWithGoogle: sl(),
-      signInWithFacebook: sl(),
+      // signInWithFacebook: sl(),
       signInWithApple: sl(),
       signInWithPhone: sl(),
       verifySmsCode: sl(),

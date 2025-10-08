@@ -9,12 +9,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 import 'core/bloc/theme_bloc/app_theme_cubit.dart';
 import 'core/bloc/theme_bloc/app_theme_state.dart';
 import 'core/bloc/bloc_scope.dart';
 import 'core/di/injection_container.dart' as di;
-
 import 'core/locale/supported_locales.dart';
 import 'core/style/app_theme.dart';
 
@@ -24,27 +24,27 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   debugPrint("📩 Background message: ${message.notification?.title}");
 }
 
-void main() async {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await di.init();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   await EasyLocalization.ensureInitialized();
 
-  /// 🔹 Firebase background listener
+  // 🔹 Firebase background listener
   FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
 
-  /// 🔹 iOS permission (agar iPhone bo‘lsa)
-  await FirebaseMessaging.instance.requestPermission(
-    alert: true,
-    badge: true,
-    sound: true,
-  );
+  // 🔹 1️⃣ Notification ruxsatini so‘rash
+  await _requestNotificationPermission();
 
-  /// 🔹 Device token olish
+  // 🔹 2️⃣ Location ruxsatini so‘rash
+  await _requestLocationPermission();
+
+  // 🔹 Device token olish
   final token = await FirebaseMessaging.instance.getToken();
   debugPrint("📲 Device Token: $token");
 
   SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+
   runApp(
     EasyLocalization(
       supportedLocales: SupportedLocales.locales,
@@ -54,6 +54,36 @@ void main() async {
       child: const MainApp(),
     ),
   );
+}
+
+/// 🔹 Notification permission
+Future<void> _requestNotificationPermission() async {
+  final settings = await FirebaseMessaging.instance.requestPermission(
+    alert: true,
+    badge: true,
+    sound: true,
+  );
+
+  if (settings.authorizationStatus == AuthorizationStatus.authorized) {
+    debugPrint("✅ Notification permission granted");
+  } else if (settings.authorizationStatus == AuthorizationStatus.denied) {
+    debugPrint("❌ Notification permission denied");
+  } else {
+    debugPrint("⚠️ Notification permission not determined");
+  }
+}
+
+/// 🔹 Location permission
+Future<void> _requestLocationPermission() async {
+  var status = await Permission.location.request();
+  if (status.isGranted) {
+    debugPrint("✅ Location permission granted");
+  } else if (status.isDenied) {
+    debugPrint("❌ Location permission denied");
+  } else if (status.isPermanentlyDenied) {
+    debugPrint("🚫 Location permission permanently denied");
+    await openAppSettings();
+  }
 }
 
 class MainApp extends StatefulWidget {
@@ -78,7 +108,7 @@ class _MainAppState extends State<MainApp> {
   Future<void> _initDeepLinks() async {
     _appLinks = AppLinks();
 
-    // 🔹 App ish paytida kelgan link
+    // App ish paytida kelgan link
     _linkSubscription = _appLinks.uriLinkStream.listen((uri) {
       debugPrint('🔗 Deep link: $uri');
       if (uri.pathSegments.isNotEmpty) {
@@ -87,7 +117,7 @@ class _MainAppState extends State<MainApp> {
       }
     });
 
-    // 🔹 App yopiq holatda ochilganda
+    // App yopiq holatda ochilganda
     final initialLink = await _appLinks.getInitialLink();
     if (initialLink != null) {
       debugPrint('🚀 Initial deep link: $initialLink');

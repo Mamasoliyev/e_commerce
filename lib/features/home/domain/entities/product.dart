@@ -8,7 +8,10 @@ class Product {
   final String categoryId;
   final double averageRating;
   final int reviewCount;
+  final String brand;
+  final String brandUrl;
   final bool isFlashSale;
+
 
   Product({
     required this.id,
@@ -20,7 +23,8 @@ class Product {
     required this.categoryId,
     required this.averageRating,
     required this.reviewCount,
-    required this.isFlashSale,
+    required this.brand,
+    required this.brandUrl,
+    required this.isFlashSale
   });
-
 }

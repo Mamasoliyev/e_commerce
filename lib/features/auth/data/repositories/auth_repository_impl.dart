@@ -31,12 +31,12 @@ class AuthRepositoryImpl implements AuthRepository {
     return _mapToEntity(user);
   }
 
-  @override
-  Future<UserEntity> signInWithFacebook() async {
-    final user = await datasource.signInWithFacebook();
-    if (user == null) throw Exception('Facebook sign in cancelled');
-    return _mapToEntity(user);
-  }
+  // @override
+  // Future<UserEntity> signInWithFacebook() async {
+    // final user = await datasource.signInWithFacebook();
+  //   if (user == null) throw Exception('Facebook sign in cancelled');
+  //   return _mapToEntity(user);
+  // }
 
   @override
   Future<UserEntity> signInWithApple() async {
