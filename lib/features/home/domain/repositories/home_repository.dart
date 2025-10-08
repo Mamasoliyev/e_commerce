@@ -22,4 +22,5 @@ abstract class HomeRepository {
   Future<void> removeFromCart(String uid, String cartItemId);
   Future<void> updateQuantity(String uid, String cartItemId, int qty);
   Future<void> clearCart(String uid);
+  Future<Product?> getProductById(String productId);
 }

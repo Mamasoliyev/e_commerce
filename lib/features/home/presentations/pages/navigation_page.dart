@@ -68,18 +68,7 @@ class _NavigationPageState extends State<NavigationPage> {
             ),
             label: '',
           ),
-          // BottomNavigationBarItem(
-          //   icon: Icon(Icons.messenger_outline, size: 26),
-          //   activeIcon: Column(
-          //     mainAxisSize: MainAxisSize.min,
-          //     children: [
-          //       Icon(Icons.messenger_outline, size: 26, color: AppColors.primary),
-          //       SizedBox(height: 4),
-          //       Icon(Icons.circle, size: 8, color: AppColors.primary),
-          //     ],
-          //   ),
-          //   label: '',
-          // ),
+         
           BottomNavigationBarItem(
             icon: Icon(Icons.favorite_border, size: 26),
             activeIcon: Column(

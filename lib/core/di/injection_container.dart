@@ -2,9 +2,11 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:e_commerce/core/bloc/theme_bloc/app_theme_cubit.dart';
 import 'package:e_commerce/features/auth/domain/usecases/sign_out_usecase.dart';
 import 'package:e_commerce/features/home/data/datasources/home_remote_data_source.dart';
+import 'package:e_commerce/features/home/data/datasources/home_remote_data_source_impl.dart';
+import 'package:e_commerce/features/home/data/datasources/review_remote_data_source%20(2).dart';
 import 'package:e_commerce/features/home/data/repositories/home_repository_impl.dart';
 import 'package:e_commerce/features/home/domain/usecases/cart_usecases/get_cart_usecase.dart';
-import 'package:e_commerce/features/home/domain/usecases/get_home_data.dart';
+import 'package:e_commerce/features/home/domain/usecases/home_usecases/get_home_data.dart';
 import 'package:e_commerce/features/home/domain/usecases/wishlist_usecases/get_wishlist.dart';
 import 'package:e_commerce/features/home/domain/usecases/wishlist_usecases/toggle_wishlist.dart';
 import 'package:e_commerce/features/home/presentations/bloc/cart_bloc/cart_bloc.dart';
@@ -18,7 +20,7 @@ import 'package:e_commerce/features/profile/domain/usecases/get_user_profile.dar
 import 'package:e_commerce/features/profile/domain/usecases/logout_usecase.dart';
 import 'package:e_commerce/features/profile/domain/usecases/update_user_profile.dart';
 import 'package:e_commerce/features/profile/domain/usecases/upload_profile_image.dart';
-import 'package:e_commerce/features/profile/presentation/blocs/profile_bloc.dart';
+import 'package:e_commerce/features/profile/presentation/blocs/profile_bloc/profile_bloc.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:get_it/get_it.dart';
@@ -43,7 +45,6 @@ import '../../features/home/domain/repositories/home_repository.dart';
 
 
 // Review (new)
-import '../../features/home/data/datasources/review_remote_data_source.dart';
 import '../../features/home/data/repositories/review_repository_impl.dart';
 import '../../features/home/domain/repositories/review_repository.dart';
 import '../../features/home/domain/usecases/review_usecases/add_review.dart';
@@ -77,7 +78,7 @@ Future<void> init() async {
   sl.registerLazySingleton(() => SignInWithEmail(sl<AuthRepository>()));
   sl.registerLazySingleton(() => SignUpWithEmail(sl<AuthRepository>()));
   sl.registerLazySingleton(() => SignInWithGoogle(sl<AuthRepository>()));
-  sl.registerLazySingleton(() => SignInWithFacebook(sl<AuthRepository>()));
+  // sl.registerLazySingleton(() => SignInWithFacebook(sl<AuthRepository>()));
   sl.registerLazySingleton(() => SignInWithApple(sl<AuthRepository>()));
   sl.registerLazySingleton(() => SignInWithPhone(sl<AuthRepository>()));
   sl.registerLazySingleton(() => VerifySmsCode(sl<AuthRepository>()));
@@ -89,7 +90,7 @@ Future<void> init() async {
       signInWithEmail: sl(),
       signUpWithEmail: sl(),
       signInWithGoogle: sl(),
-      signInWithFacebook: sl(),
+      // signInWithFacebook: sl(),
       signInWithApple: sl(),
       signInWithPhone: sl(),
       verifySmsCode: sl(),
@@ -99,7 +100,7 @@ Future<void> init() async {
 
   // ========== HOME ==========
   sl.registerLazySingleton<HomeRemoteDataSource>(
-    () => HomeRemoteDataSource(sl<FirebaseFirestore>()),
+    () => HomeRemoteDataSourceImpl(sl<FirebaseFirestore>()),
   );
 
   sl.registerLazySingleton<HomeRepository>(

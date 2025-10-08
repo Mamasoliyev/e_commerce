@@ -1,5 +1,5 @@
-import '../entities/product.dart';
-import '../repositories/home_repository.dart';
+import '../../entities/product.dart';
+import '../../repositories/home_repository.dart';
 
 class GetProducts {
   final HomeRepository repo;

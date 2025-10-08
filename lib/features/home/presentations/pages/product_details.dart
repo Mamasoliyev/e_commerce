@@ -4,6 +4,7 @@ import 'package:e_commerce/features/home/data/models/cart_item_model.dart';
 import 'package:e_commerce/features/home/domain/entities/cart_item.dart';
 import 'package:e_commerce/features/home/domain/entities/product.dart';
 import 'package:e_commerce/features/home/domain/entities/review.dart';
+import 'package:e_commerce/features/home/domain/repositories/home_repository.dart';
 import 'package:e_commerce/features/home/presentations/bloc/cart_bloc/cart_bloc.dart';
 import 'package:e_commerce/features/home/presentations/bloc/review_bloc/review_bloc.dart';
 import 'package:e_commerce/features/home/presentations/bloc/review_bloc/review_event.dart';
@@ -16,7 +17,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:go_router/go_router.dart';
+import 'package:share_plus/share_plus.dart';
 
 class ProductDetails extends StatefulWidget {
   final Product product;
@@ -31,8 +32,8 @@ class _ProductDetailsState extends State<ProductDetails> {
   int _currentPage = 0;
   final PageController _pageController = PageController();
   int _selectedColorIndex = 0;
+  String? _uid;
 
-  /// 🔹 Ranglar ro‘yxati (Firebase image indexlariga bog‘lash uchun)
   final List<Color> _colors = [
     AppColors.pink,
     AppColors.productGray,
@@ -46,7 +47,22 @@ class _ProductDetailsState extends State<ProductDetails> {
     super.initState();
     final uid = sl<FirebaseAuth>().currentUser!.uid;
     context.read<CartBloc>().add(LoadCart(uid));
+    _initializeUid();
     context.read<ReviewBloc>().add(GetReviewsEvent(widget.product.id));
+  }
+
+  Future<void> _initializeUid() async {
+    final user = sl<FirebaseAuth>().currentUser;
+    if (user != null) {
+      setState(() {
+        _uid = user.uid;
+      });
+      context.read<CartBloc>().add(LoadCart(_uid!));
+    } else {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text("Please log in to use the cart")));
+    }
   }
 
   @override
@@ -77,9 +93,25 @@ class _ProductDetailsState extends State<ProductDetails> {
               );
             },
           ),
+
           IconButton(
             icon: const Icon(Icons.share),
-            onPressed: () {},
+            onPressed: () async {
+              final productId = widget.product.id;
+              final url = "https://e-commerce-bfa1b.web.app/product/$productId";
+
+              final params = ShareParams(
+                text: 'Bu mahsulotni ko‘r: $url',
+              );
+
+              final result = await SharePlus.instance.share(params);
+
+              if (result.status == ShareResultStatus.success) {
+                debugPrint('Foydalanuvchi mahsulotni ulashdi!');
+              } else if (result.status == ShareResultStatus.dismissed) {
+                debugPrint('Ulash bekor qilindi.');
+              }
+            },
           ),
         ],
       ),
@@ -89,7 +121,10 @@ class _ProductDetailsState extends State<ProductDetails> {
         },
         backgroundColor: AppColors.primary,
         foregroundColor: AppColors.textLight,
-        child: const Icon(Icons.comment, size: 33,),
+        child: const Icon(
+          Icons.comment,
+          size: 33,
+        ),
       ),
       body: SafeArea(
         child: ListView(
@@ -119,7 +154,7 @@ class _ProductDetailsState extends State<ProductDetails> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: List.generate(
                 widget.product.images.length,
-                    (index) => Container(
+                (index) => Container(
                   margin: EdgeInsets.symmetric(horizontal: 4.w),
                   width: 8.w,
                   height: 8.w,
@@ -148,14 +183,21 @@ class _ProductDetailsState extends State<ProductDetails> {
             Row(
               children: [
                 Container(
-                  padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 6.w,
+                    vertical: 2.h,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.black,
                     borderRadius: BorderRadius.circular(4.r),
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.star, color: Colors.white, size: 16),
+                      const Icon(
+                        Icons.star,
+                        color: Colors.white,
+                        size: 16,
+                      ),
                       SizedBox(width: 4.w),
                       Text(
                         "4.9",
@@ -180,6 +222,15 @@ class _ProductDetailsState extends State<ProductDetails> {
             ),
             SizedBox(height: 16.h),
 
+            Text(
+              "\$${widget.product.price.toStringAsFixed(2)}",
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 20.sp,
+              ),
+            ),
+            SizedBox(height: 16.h),
+
             /// 🔹 Color options
             Text(
               "Color",
@@ -188,19 +239,18 @@ class _ProductDetailsState extends State<ProductDetails> {
                 fontSize: 20.sp,
               ),
             ),
-            SizedBox(height: 8.h),
+            SizedBox(height: 16.h),
 
             /// 🔹 Rang tugmalari Firebase ro‘yxatiga bog‘langan
             Row(
               children: List.generate(
                 widget.product.images.length,
-                    (index) => _colorDot(
-                  _colors[index % _colors.length], // ranglar listdan olinadi
+                (index) => _colorDot(
+                  _colors[index % _colors.length],
                   index,
                 ),
               ),
             ),
-
             SizedBox(height: 16.h),
 
             /// 🔹 Description
@@ -234,7 +284,7 @@ class _ProductDetailsState extends State<ProductDetails> {
                             Row(
                               children: List.generate(
                                 5,
-                                    (starIndex) => Icon(
+                                (starIndex) => Icon(
                                   starIndex < review.rating
                                       ? Icons.star
                                       : Icons.star_border,
@@ -274,119 +324,56 @@ class _ProductDetailsState extends State<ProductDetails> {
         if (state is CartLoaded) {
           final cartItems = state.items;
           final item = cartItems.firstWhere(
-                (e) => e.productId == widget.product.id,
+            (e) => e.productId == widget.product.id,
             orElse: () => CartItemModel.empty(),
           );
+
           final inCart = item.productId.isNotEmpty;
-          if (!inCart) {
-            return Container(
-              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
-              child: Row(
-                children: [
-                  Text(
-                    "\$${widget.product.price.toStringAsFixed(2)}",
+
+          return Container(
+            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: inCart ? Colors.grey : AppColors.primary,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8.r),
+                    ),
+                  ),
+                  onPressed: (!inCart && _uid != null)
+                      ? () {
+                          final uid = sl<FirebaseAuth>().currentUser!.uid;
+                          context.read<CartBloc>().add(
+                            AddItem(
+                              uid,
+                              CartItem(
+                                id: '',
+                                productId: widget.product.id,
+                                name: widget.product.name,
+                                imageUrl: widget.product.images[0],
+                                price: widget.product.price,
+                                qty: 1,
+                                addedAt: DateTime.now(),
+                              ),
+                            ),
+                          );
+                          log("Mahsulot qo'shildi");
+                        }
+                      : null,
+                  child: Text(
+                    inCart ? "Added" : "Add to Cart",
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
-                      fontSize: 20.sp,
-                      color: AppColors.textPrimary,
+                      fontSize: 16.sp,
+                      color: AppColors.textLight,
                     ),
                   ),
-                  const Spacer(),
-                  ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8.r),
-                      ),
-                    ),
-                    onPressed: () {
-                      final uid = sl<FirebaseAuth>().currentUser!.uid;
-                      context.read<CartBloc>().add(
-                        AddItem(
-                          uid,
-                          CartItem(
-                            id: '',
-                            productId: widget.product.id,
-                            name: widget.product.name,
-                            imageUrl: widget.product.images[0],
-                            price: widget.product.price,
-                            qty: 1,
-                            addedAt: DateTime.now(),
-                          ),
-                        ),
-                      );
-                      log("Mahsulot qo'shildi");
-                    },
-                    child: Text(
-                      "Add to Cart",
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 16.sp,
-                        color: AppColors.textPrimary,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            );
-          } else {
-            return Container(
-              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
-              child: Row(
-                children: [
-                  IconButton(
-                    onPressed: () {
-                      final uid = sl<FirebaseAuth>().currentUser!.uid;
-                      if (item.qty > 1) {
-                        context.read<CartBloc>().add(
-                          UpdateQty(uid, item.id, item.qty - 1),
-                        );
-                      } else {
-                        context.read<CartBloc>().add(
-                          RemoveItem(uid, item.id),
-                        );
-                      }
-                    },
-                    icon: const Icon(Icons.remove_circle_outline, size: 28),
-                  ),
-                  Text(
-                    "${item.qty}",
-                    style: TextStyle(
-                      fontSize: 18.sp,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  IconButton(
-                    onPressed: () {
-                      final uid = sl<FirebaseAuth>().currentUser!.uid;
-                      context.read<CartBloc>().add(
-                        UpdateQty(uid, item.id, item.qty + 1),
-                      );
-                    },
-                    icon: const Icon(Icons.add_circle_outline, size: 28),
-                  ),
-                  const Spacer(),
-                  ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8.r),
-                      ),
-                    ),
-                    onPressed: () => context.push('/cart'),
-                    child: Text(
-                      "Go to Cart",
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 16.sp,
-                        color: AppColors.textPrimary,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            );
-          }
+                ),
+              ],
+            ),
+          );
         }
         return const SizedBox.shrink();
       },
@@ -412,16 +399,14 @@ class _ProductDetailsState extends State<ProductDetails> {
           color: color,
           border: isSelected
               ? Border.all(
-            color: AppColors.textLight,
-            width: 3,
-          )
+                  color: AppColors.textLight,
+                  width: 3,
+                )
               : null,
         ),
       ),
     );
   }
-
-
 
   /// 🔹 Review qo‘shish BottomSheet
   void _showAddReviewBottomSheet(BuildContext context) {
@@ -450,7 +435,7 @@ class _ProductDetailsState extends State<ProductDetails> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: List.generate(
                   5,
-                      (index) => IconButton(
+                  (index) => IconButton(
                     icon: Icon(
                       index < rating ? Icons.star : Icons.star_border,
                       color: Colors.amber,
@@ -498,6 +483,36 @@ class _ProductDetailsState extends State<ProductDetails> {
             ],
           ),
         );
+      },
+    );
+  }
+}
+
+class ProductDetailsLoader extends StatelessWidget {
+  final String productId;
+
+  const ProductDetailsLoader({super.key, required this.productId});
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<Product?>(
+      future: sl<HomeRepository>().getProductById(productId),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Scaffold(
+            body: Center(child: CircularProgressIndicator()),
+          );
+        } else if (snapshot.hasError) {
+          return Scaffold(
+            body: Center(child: Text("Xatolik: ${snapshot.error}")),
+          );
+        } else if (!snapshot.hasData || snapshot.data == null) {
+          return const Scaffold(
+            body: Center(child: Text("Mahsulot topilmadi")),
+          );
+        }
+
+        return ProductDetails(product: snapshot.data!);
       },
     );
   }

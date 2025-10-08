@@ -4,7 +4,7 @@ import 'package:e_commerce/features/profile/domain/usecases/update_user_profile.
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'profile_event.dart';
 import 'profile_state.dart';
-import '../../domain/usecases/upload_profile_image.dart';
+import '../../../domain/usecases/upload_profile_image.dart';
 
 class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
   final GetUser getUser;

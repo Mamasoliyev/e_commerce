@@ -1,7 +1,7 @@
-import '../entities/product.dart';
-import '../entities/category.dart';
-import '../entities/banner.dart';
-import '../repositories/home_repository.dart';
+import '../../entities/product.dart';
+import '../../entities/category.dart';
+import '../../entities/banner.dart';
+import '../../repositories/home_repository.dart';
 
 class GetHomeData {
   final HomeRepository repo;

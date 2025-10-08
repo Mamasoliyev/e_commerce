@@ -58,9 +58,7 @@ class FavoritePage extends StatelessWidget {
                   .where((p) => wishlistState.wishlistIds.contains(p.id))
                   .toList();
 
-              if (wishlistState.isLoading) {
-                return const Center(child: CircularProgressIndicator());
-              }
+              
               if (favorites.isEmpty) {
                 return const Center(child: Text("No favourites yet"));
               }
@@ -101,6 +99,7 @@ class _FavouriteProductCard extends StatelessWidget {
   final Product product;
   final String uid;
   final bool isInitiallyLiked;
+
 
   const _FavouriteProductCard({
     required this.product,

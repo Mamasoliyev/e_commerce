@@ -1,40 +1,166 @@
-const functions = require("firebase-functions");
-const admin = require("firebase-admin");
-const { Buffer } = require("buffer");
+/**
+ * Firebase Cloud Functions - E-commerce Notifications
+ */
 
-admin.initializeApp();
-const db = admin.firestore();
-const bucket = admin.storage().bucket();
+const {
+    onDocumentCreated,
+    onDocumentUpdated,
+} = require("firebase-functions/v2/firestore");
+const { initializeApp } = require("firebase-admin/app");
+const { getFirestore } = require("firebase-admin/firestore");
+const { getMessaging } = require("firebase-admin/messaging");
 
-exports.uploadFileFromJetAdmin = functions.firestore
-  .document("products/{docId}") // JetAdmin qo‘shayotgan collection nomini yozing
-  .onCreate(async (snap, context) => {
-    const data = snap.data();
+initializeApp();
+const db = getFirestore();
+const messaging = getMessaging();
 
-    if (!data.file || !data.fileName) {
-      console.log("⚠️ Fayl topilmadi");
-      return null;
+/**
+ * Helper: Send Notification
+ */
+async function sendNotification(token, notification, data = {}) {
+    const message = {
+        token,
+        notification,
+        data,
+        android: { priority: "high" },
+        apns: { payload: { aps: { sound: "default" } } },
+    };
+    try {
+        await messaging.send(message);
+        console.log("✅ Notification yuborildi:", notification.title);
+    } catch (e) {
+        console.error("❌ Xato:", e);
     }
+}
 
-    // Faylni base64 dan bufferga o‘tkazamiz
-    const buffer = Buffer.from(data.file, "base64");
-    const file = bucket.file(`uploads/${data.fileName}`);
+/**
+ * 1. Yangi Buyurtma (Global Orders)
+ */
+exports.sendNewOrderNotification = onDocumentCreated(
+    "orders/{orderId}",
+    async (event) => {
+        const orderData = event.data.data();
+        const orderId = event.params.orderId;
 
-    // Storage’ga yuklash
-    await file.save(buffer, {
-      metadata: { contentType: data.contentType || "image/png" },
-    });
+        const userDoc = await db.doc(`users/${orderData.userId}`).get();
+        if (!userDoc.exists || !userDoc.data().fcmToken) {
+            console.log("⚠️ Token topilmadi");
+            return;
+        }
 
-    // Public URL olish
-    await file.makePublic();
-    const publicUrl = `https://storage.googleapis.com/${bucket.name}/uploads/${data.fileName}`;
+        const token = userDoc.data().fcmToken;
+        await sendNotification(token, {
+            title: "Buyurtmangiz Qabul Qilindi! 🛒",
+            body: `Raqam: #${orderId} | Umumiy: ${orderData.totalPrice} so'm`,
+        }, {
+            type: "order_confirmation",
+            orderId,
+        });
+    }
+);
 
-    // Firestore hujjatini yangilash
-    await snap.ref.update({
-      fileUrl: publicUrl,
-      uploadedAt: admin.firestore.FieldValue.serverTimestamp(),
-    });
+/**
+ * 2. Abandoned Cart (3 kundan keyin)
+ */
+exports.sendAbandonedCartReminder = onDocumentUpdated(
+    "carts/{cartId}",
+    async (event) => {
+        const after = event.data.after.data();
+        if (!after) return;
 
-    console.log("✅ Fayl Storage’ga yuklandi:", publicUrl);
-    return null;
-  });
+        const addedAt = after.addedAt?.toDate
+            ? after.addedAt.toDate()
+            : new Date(after.addedAt);
+
+        const now = new Date();
+        const diffInDays = (now - addedAt) / (1000 * 60 * 60 * 24);
+
+        if (diffInDays >= 3 && after.items?.length > 0) {
+            const userDoc = await db.doc(`users/${after.userId}`).get();
+            if (!userDoc.exists || !userDoc.data().fcmToken) {
+                console.log("⚠️ Token topilmadi");
+                return;
+            }
+
+            const token = userDoc.data().fcmToken;
+            await sendNotification(token, {
+                title: "Savatingizni unutdingizmi? 📦",
+                body: `Savatchangizda ${after.items.length} ta mahsulot bor.`,
+            }, {
+                type: "abandoned_cart",
+                cartId: event.params.cartId,
+            });
+        }
+    }
+);
+
+/**
+ * 3. Yangi Chegirma (Banner)
+ */
+exports.sendNewSaleNotification = onDocumentCreated(
+    "banners/{bannerId}",
+    async (event) => {
+        const banner = event.data.data();
+        if (!banner.isActive) return;
+
+        const message = {
+            topic: "sales", // Barcha obuna bo‘lganlarga
+            notification: {
+                title: "Yangi Chegirma! 🔥",
+                body: `${banner.title} - ${banner.description}`,
+            },
+            data: {
+                type: "new_sale",
+                bannerId: event.params.bannerId,
+            },
+        };
+
+        try {
+            await messaging.send(message);
+            console.log("✅ Banner orqali chegirma yuborildi");
+        } catch (e) {
+            console.error("❌ Xato:", e);
+        }
+    }
+);
+
+/**
+ * 4. Buyurtma Status Yangilansa
+ */
+exports.sendOrderStatusNotification = onDocumentUpdated(
+    "orders/{orderId}",
+    async (event) => {
+        const before = event.data.before.data();
+        const after = event.data.after.data();
+        if (!before || !after) return;
+
+        if (before.status !== after.status) {
+            const userDoc = await db.doc(`users/${after.userId}`).get();
+            if (!userDoc.exists || !userDoc.data().fcmToken) {
+                console.log("⚠️ Token topilmadi");
+                return;
+            }
+
+            const token = userDoc.data().fcmToken;
+            await sendNotification(token, {
+                title: "Buyurtma Holati Yangilandi 🚚",
+                body: `Buyurtmangiz endi: ${after.status}`,
+            }, {
+                type: "order_status",
+                status: after.status,
+                orderId: event.params.orderId,
+            });
+        }
+    }
+);
+
+/**
+ * 5. Notification Logs saqlash
+ */
+exports.logNotifications = onDocumentCreated(
+    "notifications/{notifId}",
+    async (event) => {
+        const notif = event.data.data();
+        console.log("📩 Yangi notification loglandi:", notif);
+    }
+);

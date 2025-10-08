@@ -93,3 +93,4 @@ class DefaultFirebaseOptions {
     measurementId: 'G-LWHJGBX3EX',
   );
 }
+ 
