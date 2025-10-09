@@ -452,8 +452,8 @@ class _ProductDetailsState extends State<ProductDetails> {
               ),
               TextField(
                 controller: commentController,
-                decoration: const InputDecoration(
-                  hintText: "Fikringizni yozing...",
+                decoration: InputDecoration(
+                  hintText: LocaleKeys.write_comment.tr(),
                   border: OutlineInputBorder(),
                 ),
                 maxLines: 3,
