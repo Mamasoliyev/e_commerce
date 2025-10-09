@@ -38,6 +38,45 @@
 
   "color": "Rang",
   "add_to_cart": "Savatga qo‘shish",
-  "product_description": "Chuqur bas va tiniq ovoz bilan zamonaviy dizayndagi hayratlanarli tovushni his eting. 40 soatgacha batareya quvvati, silliq Bluetooth ulanishi va kun bo‘yi qulaylikdan bahramand bo‘ling. Batafsil o‘qish"
+  "product_description": "Chuqur bas va tiniq ovoz bilan zamonaviy dizayndagi hayratlanarli tovushni his eting. 40 soatgacha batareya quvvati, silliq Bluetooth ulanishi va kun bo‘yi qulaylikdan bahramand bo‘ling. Batafsil o‘qish",
+
+  "password": "Parol",
+  "favourites": "Sevimlilar",
+  "error": "Xato",
+  "noProductsLoaded": "Mahsulotlar hali yuklanmagan",
+  "pleaseSignInToSeeFavourites": "Sevimlilarni ko‘rish uchun tizimga kiring",
+  "noFavouritesYet": "Hozircha sevimlilar yo‘q",
+  "search_products": "Mahsulotlarni qidirish...",
+  "categories": "Kategoriyalar",
+  "see_all": "Barchasini ko‘rish",
+  "products": "Mahsulotlar",
+  "added": "Qo‘shilgan",
+  "reviews": "Izohlar",
+  "no_reviews": "Hozircha izoh yo‘q",
+  "leave_review": "Izoh qoldirish",
+  "write_comment": "Fikringizni yozing...",
+  "send": "Yuborish",
+  "product_not_found": "Mahsulot topilmadi",
+  "please_login_cart": "Savatdan foydalanish uchun tizimga kiring",
+  "view_product": "Bu mahsulotni ko‘r:",
+
+  "cart_title": "Savat",
+  "cart_empty": "Savat bo‘sh",
+  "total": "Jami:",
+  "checkout": "Rasmiylashtirish",
+  "checkout_confirmed": "Naqd to‘lov orqali buyurtma tasdiqlandi!",
+  "ok": "OK",
+  "order_button": "Rasmiylashtirish",
+
+  "search_products": "Mahsulotlarni qidirish...",
+  "error_message": "Xatolik: {}",
+  "brands": "Brendlar",
+  "more": "Ko‘proq",
+  "products": "Mahsulotlar",
+
+  "no_products_found": "Mahsulot topilmadi",
+  "unknown_state": "Noma’lum holat",
+
+  "no_name": "Nomi yo‘q"
 
 }

@@ -13,6 +13,8 @@ import 'package:e_commerce/features/home/presentations/bloc/wishlist_bloc/wishli
 import 'package:e_commerce/features/home/presentations/bloc/wishlist_bloc/wishlist_event.dart';
 import 'package:e_commerce/features/home/presentations/bloc/wishlist_bloc/wishlist_state.dart';
 import 'package:e_commerce/core/di/injection_container.dart';
+import 'package:e_commerce/generated/locale_keys.g.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -67,6 +69,7 @@ class _ProductDetailsState extends State<ProductDetails> {
 
   @override
   Widget build(BuildContext context) {
+    final currentLocale = context.locale; // localization o`zgarmi qosa shuni ishlatilsin
     return Scaffold(
       appBar: AppBar(
         elevation: 0,
@@ -212,7 +215,7 @@ class _ProductDetailsState extends State<ProductDetails> {
                 ),
                 SizedBox(width: 6.w),
                 Text(
-                  "(${widget.product.averageRating} Review)",
+                  "(${widget.product.averageRating} ${LocaleKeys.reviews.tr()})",
                   style: TextStyle(
                     fontSize: 13.sp,
                     color: AppColors.productBlue,
@@ -233,7 +236,7 @@ class _ProductDetailsState extends State<ProductDetails> {
 
             /// 🔹 Color options
             Text(
-              "Color",
+              LocaleKeys.color.tr(),
               style: TextStyle(
                 fontWeight: FontWeight.w600,
                 fontSize: 20.sp,
@@ -271,7 +274,7 @@ class _ProductDetailsState extends State<ProductDetails> {
                 } else if (state is ReviewLoaded) {
                   final reviews = state.reviews;
                   if (reviews.isEmpty) {
-                    return const Text("Hozircha izoh yo‘q");
+                    return Text(LocaleKeys.no_reviews.tr());
                   }
                   return Column(
                     children: reviews.map((review) {
@@ -304,7 +307,7 @@ class _ProductDetailsState extends State<ProductDetails> {
                     }).toList(),
                   );
                 } else if (state is ReviewError) {
-                  return Text("Xatolik: ${state.message}");
+                  return Text("LocaleKeys.error.tr() ${state.message}");
                 }
                 return const SizedBox.shrink();
               },
@@ -363,7 +366,7 @@ class _ProductDetailsState extends State<ProductDetails> {
                         }
                       : null,
                   child: Text(
-                    inCart ? "Added" : "Add to Cart",
+                    inCart ? LocaleKeys.added.tr() : LocaleKeys.add_to_cart.tr(),
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 16.sp,
@@ -426,8 +429,8 @@ class _ProductDetailsState extends State<ProductDetails> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text(
-                "Izoh qoldirish",
+              Text(
+                LocaleKeys.leave_review.tr(),
                 style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
               ),
               const SizedBox(height: 12),
@@ -477,7 +480,7 @@ class _ProductDetailsState extends State<ProductDetails> {
                   );
                   Navigator.pop(context);
                 },
-                child: const Text("Yuborish"),
+                child: Text(LocaleKeys.send.tr()),
               ),
               const SizedBox(height: 20),
             ],
@@ -504,11 +507,11 @@ class ProductDetailsLoader extends StatelessWidget {
           );
         } else if (snapshot.hasError) {
           return Scaffold(
-            body: Center(child: Text("Xatolik: ${snapshot.error}")),
+            body: Center(child: Text("${LocaleKeys.error.tr()}: ${snapshot.error}")),
           );
         } else if (!snapshot.hasData || snapshot.data == null) {
           return const Scaffold(
-            body: Center(child: Text("Mahsulot topilmadi")),
+            body: Center(child: Text(LocaleKeys.product_not_found)),
           );
         }
 
@@ -517,3 +520,4 @@ class ProductDetailsLoader extends StatelessWidget {
     );
   }
 }
+

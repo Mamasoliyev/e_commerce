@@ -38,6 +38,45 @@
 
   "color": "Color",
   "add_to_cart": "Add to Cart",
-  "product_description": "Experience immersive sound with deep bass and crisp clarity in a sleek, modern design. Enjoy up to 40 hours of battery life, smooth Bluetooth connection, and all-day comfort. Read more"
+  "product_description": "Experience immersive sound with deep bass and crisp clarity in a sleek, modern design. Enjoy up to 40 hours of battery life, smooth Bluetooth connection, and all-day comfort. Read more",
+
+  "password": "Password",
+  "favourites": "Favourites",
+  "error": "Error",
+  "noProductsLoaded": "No products loaded",
+  "pleaseSignInToSeeFavourites": "Please sign in to see favourites",
+  "noFavouritesYet": "No favourites yet",
+  "search_products": "Search products...",
+  "categories": "Categories",
+  "see_all": "See all",
+  "products": "Products",
+  "added": "Added",
+  "reviews": "Reviews",
+  "no_reviews": "No reviews yet",
+  "leave_review": "Leave a review",
+  "write_comment": "Write your comment...",
+  "send": "Send",
+  "product_not_found": "Product not found",
+  "please_login_cart": "Please log in to use the cart",
+  "view_product": "View this product:",
+
+  "cart_title": "Cart",
+  "cart_empty": "Cart is empty",
+  "total": "Total:",
+  "checkout": "Checkout",
+  "checkout_confirmed": "Cash on Delivery confirmed!",
+  "ok": "OK",
+  "order_button": "Place Order",
+
+  "search_products": "Search products...",
+  "error_message": "Error: {}",
+  "brands": "Brands",
+  "more": "More",
+  "products": "Products",
+
+  "no_products_found": "No products found",
+  "unknown_state": "Unknown state",
+
+  "no_name": "No name"
 
 }

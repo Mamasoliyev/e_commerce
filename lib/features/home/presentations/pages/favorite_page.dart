@@ -1,4 +1,6 @@
 import 'package:e_commerce/features/home/presentations/bloc/wishlist_bloc/wishlist_event.dart';
+import 'package:e_commerce/generated/locale_keys.g.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -15,18 +17,19 @@ class FavoritePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final currentLocale = context.locale; // localization o`zgarmi qosa shuni ishlatilsin
     return Scaffold(
-      appBar: AppBar(title: const Text("Favourites")),
+      appBar: AppBar(title: Text(LocaleKeys.favourites.tr())),
       body: BlocBuilder<HomeBloc, HomeState>(
         builder: (context, homeState) {
           if (homeState is HomeLoading) {
             return const Center(child: CircularProgressIndicator());
           }
           if (homeState is HomeError) {
-            return Center(child: Text("Error: ${homeState.message}"));
+            return Center(child: Text("${LocaleKeys.error.tr()}: ${homeState.message}"));
           }
           if (homeState is! HomeLoaded) {
-            return const Center(child: Text("No products loaded"));
+            return Center(child: Text(LocaleKeys.noProductsLoaded.tr()));
           }
 
           // Endi wishlist holatini olamiz (wishlistIds)
@@ -35,8 +38,8 @@ class FavoritePage extends StatelessWidget {
               // UID olish
               final uid = FirebaseAuth.instance.currentUser?.uid;
               if (uid == null) {
-                return const Center(
-                  child: Text("Please sign in to see favourites"),
+                return Center(
+                  child: Text(LocaleKeys.pleaseSignInToSeeFavourites.tr()),
                 );
               }
 
@@ -60,7 +63,7 @@ class FavoritePage extends StatelessWidget {
 
               
               if (favorites.isEmpty) {
-                return const Center(child: Text("No favourites yet"));
+                return Center(child: Text(LocaleKeys.noFavouritesYet.tr()));
               }
               // Grid yoki List ko'rinishida chiqaramiz — HomePage bilan mos bo'lishi uchun Grid ishlatamiz
               return GridView.builder(

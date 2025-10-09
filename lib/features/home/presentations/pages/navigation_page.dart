@@ -3,6 +3,7 @@ import 'package:e_commerce/features/home/presentations/pages/cart_page.dart';
 import 'package:e_commerce/features/home/presentations/pages/favorite_page.dart';
 import 'package:e_commerce/features/home/presentations/pages/home_page.dart';
 import 'package:e_commerce/features/profile/presentation/pages/profile_page.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 

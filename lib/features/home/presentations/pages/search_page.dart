@@ -6,6 +6,8 @@ import 'package:e_commerce/features/home/presentations/bloc/home_bloc/home_state
 import 'package:e_commerce/features/home/presentations/pages/brand_product_page.dart';
 import 'package:e_commerce/features/home/presentations/pages/home_page.dart';
 import 'package:e_commerce/features/home/presentations/pages/search.dart';
+import 'package:e_commerce/generated/locale_keys.g.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -200,7 +202,7 @@ class _SearchPageState extends State<SearchPage> {
                       Padding(
                         padding: EdgeInsets.symmetric(horizontal: 16.w),
                         child: Text(
-                          "Brands",
+                          LocaleKeys.brands.tr(),
                           style: TextStyle(
                             fontWeight: FontWeight.bold,
                             fontSize: 20.sp,
@@ -314,7 +316,7 @@ class _SearchPageState extends State<SearchPage> {
                                 color: AppColors.background,
                                 child: Center(
                                   child: Text(
-                                    "More",
+                                    LocaleKeys.more.tr(),
                                     style: TextStyle(
                                       fontWeight: FontWeight.bold,
                                       fontSize: 17.sp,
@@ -370,7 +372,7 @@ class _SearchPageState extends State<SearchPage> {
                       Padding(
                         padding: EdgeInsets.symmetric(horizontal: 16.w),
                         child: Text(
-                          "Products",
+                          LocaleKeys.products.tr(),
                           style: TextStyle(
                             fontWeight: FontWeight.bold,
                             fontSize: 20.sp,

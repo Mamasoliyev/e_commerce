@@ -6,6 +6,7 @@ import 'package:e_commerce/features/home/presentations/bloc/wishlist_bloc/wishli
 import 'package:e_commerce/features/home/presentations/bloc/wishlist_bloc/wishlist_state.dart';
 import 'package:e_commerce/core/di/injection_container.dart';
 import 'package:e_commerce/generated/locale_keys.g.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -41,8 +42,8 @@ class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) {
+    final currentLocale = context.locale; // localization o`zgarmi qosa shuni ishlatilsin
     final isDark = Theme.of(context).brightness == Brightness.dark;
-
     return BlocBuilder<HomeBloc, HomeState>(
       builder: (context, state) {
         if (state is HomeLoading) {
@@ -50,7 +51,7 @@ class _HomePageState extends State<HomePage> {
             body: Center(child: CircularProgressIndicator()),
           );
         } else if (state is HomeError) {
-          return Scaffold(body: Center(child: Text("Error: ${state.message}")));
+          return Scaffold(body: Center(child: Text("${LocaleKeys.error.tr()} ${state.message}")));
         } else if (state is HomeLoaded) {
           return Scaffold(
             body: SafeArea(
@@ -80,11 +81,11 @@ class _HomePageState extends State<HomePage> {
                                   border: Border.all(color: Colors.grey),
                                   borderRadius: BorderRadius.circular(12),
                                 ),
-                                child: const Row(
+                                child: Row(
                                   children: [
                                     Icon(Icons.search, color: Colors.grey),
                                     SizedBox(width: 8),
-                                    Text("Search products..."),
+                                    Text(LocaleKeys.search_products.tr()),
                                   ],
                                 ),
                               ),
@@ -125,7 +126,7 @@ class _HomePageState extends State<HomePage> {
                         Padding(
                           padding: EdgeInsets.symmetric(horizontal: 16.w),
                           child: Text(
-                            "Categories",
+                            LocaleKeys.categories.tr(),
                             style: TextStyle(
                               fontWeight: FontWeight.bold,
                               fontSize: 24.sp,
@@ -147,7 +148,7 @@ class _HomePageState extends State<HomePage> {
                             },
                             child: Text(
                               // LocaleKeys.see_all.tr(),
-                              "See all",
+                              LocaleKeys.see_all.tr(),
                               style: TextStyle(
                                 color: isDark
                                     ? AppColors.darkTextSecondary
@@ -221,7 +222,7 @@ class _HomePageState extends State<HomePage> {
                         Padding(
                           padding: EdgeInsets.symmetric(horizontal: 16.w),
                           child: Text(
-                            "Products",
+                            LocaleKeys.products.tr(),
                             style: TextStyle(
                               fontWeight: FontWeight.bold,
                               fontSize: 24.sp,
@@ -239,7 +240,7 @@ class _HomePageState extends State<HomePage> {
                               );
                             },
                             child: Text(
-                              "See all",
+                              LocaleKeys.see_all.tr(),
                               style: TextStyle(
                                 color: isDark
                                     ? AppColors.darkTextSecondary

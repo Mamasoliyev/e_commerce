@@ -1,5 +1,7 @@
 import 'package:e_commerce/core/style/app_color.dart';
 import 'package:e_commerce/features/home/presentations/bloc/cart_bloc/cart_bloc.dart';
+import 'package:e_commerce/generated/locale_keys.g.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -26,7 +28,7 @@ class _CartPageState extends State<CartPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text("Savat"),
+        title: Text(LocaleKeys.cart_title.tr()),
         backgroundColor: AppColors.textLight,
         elevation: 1,
       ),
@@ -43,7 +45,7 @@ class _CartPageState extends State<CartPage> {
               listener: (context, state) {
                 if (state is CartError) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text("Xatolik: ${state.message}")),
+                    SnackBar(content: Text("${LocaleKeys.error.tr()} ${state.message}")),
                   );
                   // Reload cart to revert optimistic updates
                   context.read<CartBloc>().add(LoadCart(uid));
@@ -54,7 +56,7 @@ class _CartPageState extends State<CartPage> {
                   return const Center(child: CircularProgressIndicator());
                 } else if (state is CartLoaded) {
                   if (state.items.isEmpty) {
-                    return const Center(child: Text("Cart is empty"));
+                    return Center(child: Text(LocaleKeys.cart_empty.tr()));
                   }
                   return ListView.builder(
                     padding: const EdgeInsets.all(12),
@@ -65,7 +67,7 @@ class _CartPageState extends State<CartPage> {
                     },
                   );
                 } else if (state is CartError) {
-                  return Center(child: Text("Xatolik: ${state.message}"));
+                  return Center(child: Text("${LocaleKeys.error.tr()} ${state.message}"));
                 }
                 return const SizedBox.shrink();
               },
@@ -99,6 +101,7 @@ class CartItemCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final currentLocale = context.locale; // localization o`zgarmi qosa shuni ishlatilsin
     return Card(
       color: Colors.white,
       elevation: 4,
@@ -205,8 +208,8 @@ class CartSummary extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
-                "Jami:",
+              Text(
+                LocaleKeys.total.tr(),
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w500,
@@ -227,8 +230,8 @@ class CartSummary extends StatelessWidget {
               showDialog(
                 context: context,
                 builder: (_) => AlertDialog(
-                  title: const Text("Checkout"),
-                  content: const Text("Cash on Delivery confirmed!"),
+                  title: Text(LocaleKeys.checkout.tr()),
+                  content: Text(LocaleKeys.checkout_confirmed.tr()),
                   actions: [
                     TextButton(
                       onPressed: () {
@@ -236,7 +239,7 @@ class CartSummary extends StatelessWidget {
                         // Optionally trigger checkout event
                         // context.read<CartBloc>().add(ClearCartEvent(uid));
                       },
-                      child: const Text("OK"),
+                      child: Text(LocaleKeys.ok.tr()),
                     ),
                   ],
                 ),
@@ -246,8 +249,8 @@ class CartSummary extends StatelessWidget {
               minimumSize: const Size(double.infinity, 50),
               backgroundColor: AppColors.primary,
             ),
-            child: const Text(
-              "Rasmiylashtirish",
+            child: Text(
+              LocaleKeys.checkout.tr(),
               style: TextStyle(
                 color: Colors.black,
                 fontWeight: FontWeight.bold,
