@@ -68,15 +68,14 @@
   "ok": "ОК",
   "order_button": "Оформить заказ",
 
-  "search_products": "Поиск товаров...",
   "error_message": "Ошибка: {}",
   "brands": "Бренды",
   "more": "Ещё",
-  "products": "Товары",
 
   "no_products_found": "Товары не найдены",
   "unknown_state": "Неизвестное состояние",
 
-  "no_name": "Без названия"
+  "no_name": "Без названия",
+  "add_location": "Добавить местоположение"
 
 }

@@ -68,15 +68,14 @@
   "ok": "OK",
   "order_button": "Place Order",
 
-  "search_products": "Search products...",
   "error_message": "Error: {}",
   "brands": "Brands",
   "more": "More",
-  "products": "Products",
 
   "no_products_found": "No products found",
   "unknown_state": "Unknown state",
 
-  "no_name": "No name"
+  "no_name": "No name",
+  "add_location": "Add location"
 
 }

@@ -331,8 +331,8 @@ class _ProfilePageState extends State<ProfilePage> {
                             ),
                             _buildMenuItem(
                               context,
-                              "Joylashuv qo'shish",
-                              Icons.settings,
+                              LocaleKeys.add_location.tr(),
+                              Icons.map,
                               lanWidget: Icon(
                                 Icons.arrow_forward_ios,
                                 size: 18.sp,

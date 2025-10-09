@@ -73,5 +73,6 @@ abstract class  LocaleKeys {
   static const no_products_found = 'no_products_found';
   static const unknown_state = 'unknown_state';
   static const no_name = 'no_name';
+  static const add_location = 'add_location';
 
 }

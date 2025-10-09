@@ -68,15 +68,14 @@
   "ok": "OK",
   "order_button": "Rasmiylashtirish",
 
-  "search_products": "Mahsulotlarni qidirish...",
   "error_message": "Xatolik: {}",
   "brands": "Brendlar",
   "more": "Ko‘proq",
-  "products": "Mahsulotlar",
 
   "no_products_found": "Mahsulot topilmadi",
   "unknown_state": "Noma’lum holat",
 
-  "no_name": "Nomi yo‘q"
+  "no_name": "Nomi yo‘q",
+  "add_location": "Joylashuv qo'shish"
 
 }
