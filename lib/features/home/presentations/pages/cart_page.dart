@@ -27,7 +27,6 @@ class _CartPageState extends State<CartPage> {
     return Scaffold(
       appBar: AppBar(
         title: const Text("Savat"),
-        backgroundColor: AppColors.textLight,
         elevation: 1,
       ),
       body: Column(
@@ -100,7 +99,6 @@ class CartItemCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
-      color: Colors.white,
       elevation: 4,
       margin: const EdgeInsets.symmetric(vertical: 8),
       shape: RoundedRectangleBorder(
@@ -134,7 +132,6 @@ class CartItemCard extends StatelessWidget {
                   Text(
                     "\$${item.price.toStringAsFixed(2)}",
                     style: const TextStyle(
-                      color: Colors.grey,
                       fontSize: 14,
                     ),
                   ),
@@ -147,7 +144,6 @@ class CartItemCard extends StatelessWidget {
                 IconButton(
                   icon: const Icon(
                     Icons.delete,
-                    color: AppColors.darkTextSecondary,
                   ),
                   onPressed: () {
                     context.read<CartBloc>().add(RemoveItem(uid, item.id));
@@ -193,12 +189,6 @@ class CartSummary extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        border: Border(
-          top: BorderSide(color: Colors.grey.shade300),
-        ),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -249,7 +239,6 @@ class CartSummary extends StatelessWidget {
             child: const Text(
               "Rasmiylashtirish",
               style: TextStyle(
-                color: Colors.black,
                 fontWeight: FontWeight.bold,
               ),
             ),

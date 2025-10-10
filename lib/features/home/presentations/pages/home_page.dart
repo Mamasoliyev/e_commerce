@@ -5,7 +5,6 @@ import 'package:e_commerce/features/home/presentations/bloc/wishlist_bloc/wishli
 import 'package:e_commerce/features/home/presentations/bloc/wishlist_bloc/wishlist_event.dart';
 import 'package:e_commerce/features/home/presentations/bloc/wishlist_bloc/wishlist_state.dart';
 import 'package:e_commerce/core/di/injection_container.dart';
-import 'package:e_commerce/generated/locale_keys.g.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -15,7 +14,6 @@ import '../../domain/entities/product.dart';
 import '../bloc/home_bloc/home_bloc.dart';
 import '../bloc/home_bloc/home_event.dart';
 import '../bloc/home_bloc/home_state.dart';
-import 'search.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
