@@ -16,7 +16,6 @@ import '../../domain/entities/product.dart';
 import '../bloc/home_bloc/home_bloc.dart';
 import '../bloc/home_bloc/home_event.dart';
 import '../bloc/home_bloc/home_state.dart';
-import 'search.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -42,8 +41,8 @@ class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) {
-    final currentLocale = context.locale; // localization o`zgarmi qosa shuni ishlatilsin
     final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return BlocBuilder<HomeBloc, HomeState>(
       builder: (context, state) {
         if (state is HomeLoading) {
@@ -51,7 +50,7 @@ class _HomePageState extends State<HomePage> {
             body: Center(child: CircularProgressIndicator()),
           );
         } else if (state is HomeError) {
-          return Scaffold(body: Center(child: Text("${LocaleKeys.error.tr()} ${state.message}")));
+          return Scaffold(body: Center(child: Text("Error: ${state.message}")));
         } else if (state is HomeLoaded) {
           return Scaffold(
             body: SafeArea(
@@ -81,11 +80,11 @@ class _HomePageState extends State<HomePage> {
                                   border: Border.all(color: Colors.grey),
                                   borderRadius: BorderRadius.circular(12),
                                 ),
-                                child: Row(
+                                child: const Row(
                                   children: [
                                     Icon(Icons.search, color: Colors.grey),
                                     SizedBox(width: 8),
-                                    Text(LocaleKeys.search_products.tr()),
+                                    Text("Search products..."),
                                   ],
                                 ),
                               ),
@@ -126,7 +125,7 @@ class _HomePageState extends State<HomePage> {
                         Padding(
                           padding: EdgeInsets.symmetric(horizontal: 16.w),
                           child: Text(
-                            LocaleKeys.categories.tr(),
+                            "Categories",
                             style: TextStyle(
                               fontWeight: FontWeight.bold,
                               fontSize: 24.sp,
@@ -148,7 +147,7 @@ class _HomePageState extends State<HomePage> {
                             },
                             child: Text(
                               // LocaleKeys.see_all.tr(),
-                              LocaleKeys.see_all.tr(),
+                              "See all",
                               style: TextStyle(
                                 color: isDark
                                     ? AppColors.darkTextSecondary
@@ -222,7 +221,7 @@ class _HomePageState extends State<HomePage> {
                         Padding(
                           padding: EdgeInsets.symmetric(horizontal: 16.w),
                           child: Text(
-                            LocaleKeys.products.tr(),
+                            "Products",
                             style: TextStyle(
                               fontWeight: FontWeight.bold,
                               fontSize: 24.sp,
@@ -240,7 +239,7 @@ class _HomePageState extends State<HomePage> {
                               );
                             },
                             child: Text(
-                              LocaleKeys.see_all.tr(),
+                              "See all",
                               style: TextStyle(
                                 color: isDark
                                     ? AppColors.darkTextSecondary

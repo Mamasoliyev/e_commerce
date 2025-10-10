@@ -1,11 +1,11 @@
 import 'package:e_commerce/core/style/app_color.dart';
 import 'package:e_commerce/features/home/presentations/bloc/cart_bloc/cart_bloc.dart';
-import 'package:e_commerce/generated/locale_keys.g.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../generated/locale_keys.g.dart';
 import '../../domain/entities/cart_item.dart';
 
 class CartPage extends StatefulWidget {
@@ -28,8 +28,7 @@ class _CartPageState extends State<CartPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(LocaleKeys.cart_title.tr()),
-        backgroundColor: AppColors.textLight,
+        title: const Text("Savat"),
         elevation: 1,
       ),
       body: Column(
@@ -45,7 +44,7 @@ class _CartPageState extends State<CartPage> {
               listener: (context, state) {
                 if (state is CartError) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text("${LocaleKeys.error.tr()} ${state.message}")),
+                    SnackBar(content: Text("Xatolik: ${state.message}")),
                   );
                   // Reload cart to revert optimistic updates
                   context.read<CartBloc>().add(LoadCart(uid));
@@ -56,7 +55,7 @@ class _CartPageState extends State<CartPage> {
                   return const Center(child: CircularProgressIndicator());
                 } else if (state is CartLoaded) {
                   if (state.items.isEmpty) {
-                    return Center(child: Text(LocaleKeys.cart_empty.tr()));
+                    return const Center(child: Text("Cart is empty"));
                   }
                   return ListView.builder(
                     padding: const EdgeInsets.all(12),
@@ -67,7 +66,7 @@ class _CartPageState extends State<CartPage> {
                     },
                   );
                 } else if (state is CartError) {
-                  return Center(child: Text("${LocaleKeys.error.tr()} ${state.message}"));
+                  return Center(child: Text("Xatolik: ${state.message}"));
                 }
                 return const SizedBox.shrink();
               },
@@ -137,7 +136,6 @@ class CartItemCard extends StatelessWidget {
                   Text(
                     "\$${item.price.toStringAsFixed(2)}",
                     style: const TextStyle(
-                      color: Colors.grey,
                       fontSize: 14,
                     ),
                   ),
@@ -150,7 +148,6 @@ class CartItemCard extends StatelessWidget {
                 IconButton(
                   icon: const Icon(
                     Icons.delete,
-                    color: AppColors.darkTextSecondary,
                   ),
                   onPressed: () {
                     context.read<CartBloc>().add(RemoveItem(uid, item.id));
@@ -196,12 +193,6 @@ class CartSummary extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        border: Border(
-          top: BorderSide(color: Colors.grey.shade300),
-        ),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -252,7 +243,6 @@ class CartSummary extends StatelessWidget {
             child: Text(
               LocaleKeys.checkout.tr(),
               style: TextStyle(
-                color: Colors.black,
                 fontWeight: FontWeight.bold,
               ),
             ),

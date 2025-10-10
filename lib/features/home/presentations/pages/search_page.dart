@@ -52,7 +52,7 @@ class _SearchPageState extends State<SearchPage> {
       behavior: HitTestBehavior.translucent,
       onTap: () {
         FocusScope.of(context).unfocus();
-        context.go('/home');
+        context.go('/');
       },
       child: BlocBuilder<HomeBloc, HomeState>(
         builder: (context, state) {
